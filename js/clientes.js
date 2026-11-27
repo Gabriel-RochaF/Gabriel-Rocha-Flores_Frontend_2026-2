@@ -19,11 +19,11 @@ window.onload = function(){
             if (!visualizarSenha) {
                 img.src = "imagens/icones/olhoFechado.png"
                 visualizarSenha = !visualizarSenha
-                console.log(areaSenha.type)
+                areaSenha.type = "text"
             } else {
                 img.src = "imagens/icones/olhoAberto.png"
                 visualizarSenha = !visualizarSenha
-                areaSenha.type
+                areaSenha.type = "password"
             }
         })
     });
@@ -42,7 +42,7 @@ window.onload = function(){
     
     senha.addEventListener('input', (event) =>{
         
-        if (event.target.value.length === 0){
+        if (event.target.value.length < 8){
             barraForcaSenha.style.visibility = "hidden"
             return
         }
@@ -69,15 +69,15 @@ window.onload = function(){
         if (forcaSenha < 0){
             barraForcaSenha.style.color = "red"
             barraForcaSenha.style.borderTopColor = "red"
-            barraForcaSenha.textContent = "força da senha fraca"
+            barraForcaSenha.textContent = "Senha fraca"
         } else if (forcaSenha <=5){
             barraForcaSenha.style.color = "yellow"
             barraForcaSenha.style.borderTopColor = "yellow"
-            barraForcaSenha.textContent = "força da senha media"
+            barraForcaSenha.textContent = "Senha moderada"
         } else {
             barraForcaSenha.style.color = "green"
             barraForcaSenha.style.borderTopColor = "green"
-            barraForcaSenha.textContent = "força da senha forte"
+            barraForcaSenha.textContent = "Senha forte"
         }        
         event.target.value = event.target.value.trim();
     })

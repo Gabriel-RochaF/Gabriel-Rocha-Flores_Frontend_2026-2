@@ -527,6 +527,10 @@ td {
     margin: 0px;
     margin-top: 2px;
     font-weight: bold;
+    background-color: rgba(42, 33, 33, 0.288);
+    border-bottom-right-radius: 15px;
+    padding-bottom: 5px;
+    padding-right: 3px;
 }
 
 .senha {
