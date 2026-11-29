@@ -7,6 +7,7 @@
         <style>
             @import url(css/Stylesheet.css);
         </style>
+        <script type="module" src="js/auth.js"></script>
     </head>
     <body>
         <header>
@@ -23,13 +24,15 @@
         <main id="main-login">
             <section id="conta">
                 
-                <form action="index.html">
+                <form action="index.html" id="formulario-login">
                     <a href="cadastro.html" id="cadastro-link">Cadastre-se &#8594;</a>
                     <h2>Entrar</h2>
-                    <label for="emailCadastro">E-mail: </label><br>
-                    <input type="email" name="email" id="emailCadastro" placeholder="email@exemplo.com" required><br>
+                    
+                    <label for="email-login">E-mail: </label><br>
+                    <input type="email" name="email" id="email-login" placeholder="email@exemplo.com" required><br>
                     <label for="senha">Senha:</label><br>
                     <input type="password" name="senha" id="senha" minlength="8" required><br>
+                    <p id="avisos-login"></p>
                     <div id="cadastrar">
                         <input type="submit" name="login" value="Entrar" id="botao-login">
                     </div>

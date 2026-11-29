@@ -527,10 +527,9 @@ td {
     margin: 0px;
     margin-top: 2px;
     font-weight: bold;
-    background-color: rgba(42, 33, 33, 0.288);
+    background-color: rgba(44, 1, 1, 0.365);
     border-bottom-right-radius: 15px;
-    padding-bottom: 5px;
-    padding-right: 3px;
+    padding: 5px;
 }
 
 .senha {
@@ -544,4 +543,11 @@ td {
     background: transparent;
     border: none;
     filter: brightness(0) invert(50%);
+}
+
+#avisos-login {
+    width: 12em;
+    height: 2em;
+    color: rgb(229, 2, 2);
+    visibility: hidden;
 }

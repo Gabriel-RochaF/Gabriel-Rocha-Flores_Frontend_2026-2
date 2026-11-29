@@ -12,7 +12,6 @@ export function validarCPF(cpf){
     }
 
     const digitos = cpf.replace(/\D/g,"");
-    console.log(digitos)
     if (regexNumerosRepetidos.test(digitos)){
         return false;
     }

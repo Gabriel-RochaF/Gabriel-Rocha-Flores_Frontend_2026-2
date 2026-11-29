@@ -1,3 +1,4 @@
+import {salvarDadosCliente} from "./storage.js";
 import {mascaraCPF, mascaraTelefone, validarCPF, validarEmail, validarTelefone} from "./utils.js";
 
 window.onload = function(){
@@ -67,69 +68,78 @@ window.onload = function(){
         } 
         barraForcaSenha.style.visibility = "visible"
         if (forcaSenha < 0){
-            barraForcaSenha.style.color = "red"
-            barraForcaSenha.style.borderTopColor = "red"
+            barraForcaSenha.style.color = "rgb(229, 2, 2)"
+            barraForcaSenha.style.borderTopColor = "rgb(229, 2, 2)"
             barraForcaSenha.textContent = "Senha fraca"
         } else if (forcaSenha <=5){
             barraForcaSenha.style.color = "yellow"
             barraForcaSenha.style.borderTopColor = "yellow"
             barraForcaSenha.textContent = "Senha moderada"
         } else {
-            barraForcaSenha.style.color = "green"
-            barraForcaSenha.style.borderTopColor = "green"
+            barraForcaSenha.style.color = "rgb(2, 229, 2)"
+            barraForcaSenha.style.borderTopColor = "rgb(2, 229, 2)"
             barraForcaSenha.textContent = "Senha forte"
         }        
         event.target.value = event.target.value.trim();
     })
-    formularioCadastro.addEventListener('submit',(event) => {
+    formularioCadastro.addEventListener('submit',async (event) => {
+        event.preventDefault()
         if (nome.value.trim().split(" ")[0].length< 3){
-            event.preventDefault();
             nome.setCustomValidity("O Nome deve ter no minimo 3 caracteres");
             nome.reportValidity();
             return;
         }
         if (nome.value.trim().split(" ")[1]== undefined){
-            event.preventDefault();
             nome.setCustomValidity("Coloque nome e sobrenome");
             nome.reportValidity();
             return;
         }
         if (nome.value.trim().split(" ")[1].length< 3){
-            event.preventDefault();
             nome.setCustomValidity("Sobrenome deve ter no minimo 3 caracteres");
             nome.reportValidity();
             return;
         }
         if (!validarCPF(cpf.value)){
-            event.preventDefault();
             cpf.setCustomValidity("CPF invalido");
             cpf.reportValidity();
             return;
         }
         if (!validarEmail(email.value)){
-            event.preventDefault();
             email.setCustomValidity("Email com formato invalido");
             email.reportValidity();
             return;
         }
         if (!validarTelefone(telefone.value)){
-            event.preventDefault();
             telefone.setCustomValidity("Telefone invalido");
             telefone.reportValidity();
             return;
         }
 
         if (senha.value.length < 8){
-            event.preventDefault();
             senha.setCustomValidity("A senha deve ter no minimo 8 caracteres");
             senha.reportValidity();
             return;
         }
         if (senha.value !== senhaConfirmacao.value){
-            event.preventDefault();
             senhaConfirmacao.setCustomValidity("As senhas não coincidem");
             senhaConfirmacao.reportValidity();
             return;
         }
+
+        let salvouComSucesso = await salvarDadosCliente(new FormData(formularioCadastro))
+        if (salvouComSucesso === true){
+            window.location.href = "index.html"
+        } else if (salvouComSucesso === "email"){
+            email.setCustomValidity("Email ja cadastrado");
+            email.reportValidity();
+            return;
+        } else if (salvouComSucesso === "cpf"){
+            cpf.setCustomValidity("CPF ja cadastrado");
+            cpf.reportValidity();
+            return;
+        } else {
+            alert("Ocorreu um erro, tente novamente mais tarde")
+        }
+        
     })
 }
