@@ -64,3 +64,103 @@ export function mascaraTelefone(telefone){
     return telefoneFormatado
 }
 
+function validarNumeroCartao(numero) {
+  const limpo = String(numero).replace(/\D/g, '');
+
+  if (limpo.length < 13 || limpo.length > 19) return false;
+
+  let soma = 0;
+  let dobrar = false;
+
+  for (let i = limpo.length - 1; i >= 0; i--) {
+    let digito = parseInt(limpo[i], 10);
+
+    if (dobrar) {
+      digito *= 2;
+      if (digito > 9) digito -= 9;
+    }
+
+    soma += digito;
+    dobrar = !dobrar;
+  }
+
+  return soma % 10 === 0;
+}
+
+function validarValidadeCartao(validade) {
+  const match = String(validade).trim().match(/^(0[1-9]|1[0-2])\/(\d{2}|\d{4})$/);
+  if (!match) return false;
+
+  const mes = parseInt(match[1], 10);
+  let ano = parseInt(match[2], 10);
+
+  
+  if (ano < 100) {
+    ano += 2000;
+  }
+
+  const hoje = new Date();
+  const anoAtual = hoje.getFullYear();
+  const mesAtual = hoje.getMonth() + 1; 
+
+  if (ano < anoAtual) return false;
+  if (ano === anoAtual && mes < mesAtual) return false;
+
+  return true;
+}
+
+function validarCVV(cvv) {
+  return /^\d{3,4}$/.test(String(cvv).trim());
+}
+
+function obterUltimos4Digitos(numero) {
+  const limpo = String(numero).replace(/\D/g, '');
+  if (limpo.length < 4) return null;
+  
+  return limpo.slice(-4);
+}
+
+export function processarCartao(numero, validade, cvv) {
+  if (!validarNumeroCartao(numero)) {
+    return { valido: false, erro: 'Número de cartão inválido.' };
+  }
+  if (!validarValidade(validade)) {
+    return { valido: false, erro: 'Cartão vencido ou data inválida.' };
+  }
+  if (!validarCVV(cvv)) {
+    return { valido: false, erro: 'CVV inválido.' };
+  }
+
+  return {
+    valido: true,
+    ultimosDigitos: obterUltimos4Digitos(numero) 
+  };
+}
+
+export function mascaraCEP(valor) {
+  return valor
+    .replace(/\D/g, "") 
+    .slice(0, 8)        
+    .replace(/^(\d{5})(\d)/, "$1-$2"); 
+}
+
+export function mascaraCartao(valor) {
+  return valor
+    .replace(/\D/g, "") 
+    .slice(0, 16) 
+    .replace(/(\d{4})(?=\d)/g, "$1 "); 
+}
+
+export function mascaraValidade(valor) {
+  return valor
+    .replace(/\D/g, '') 
+    .replace(/^(\d{2})(\d)/, '$1/$2') 
+    .slice(0, 5); 
+}
+
+export function mascaraCVV(valor, maxDigitos = 3) {
+  return valor
+    .replace(/\D/g, "") 
+    .slice(0, maxDigitos); 
+}
+

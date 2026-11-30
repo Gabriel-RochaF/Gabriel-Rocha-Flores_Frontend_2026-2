@@ -1,3 +1,4 @@
+import { produtos } from "../data/produtos.js";
 import { criptografarSenha } from "./auth.js";
 import { atualizarCarrinhoVisual } from "./carrinho.js";
 
@@ -327,8 +328,12 @@ export function definirProdutos(produtos){
 }
 
 export function getProdutos(){
-    return JSON.parse(localStorage.getItem("produtos"))
-    
+    let p = JSON.parse(localStorage.getItem("produtos"))
+    if (p){
+        return p
+    } else {
+        definirProdutos(produtos)
+    }
 }
 
 export function criarCarrinhoVisitante(idproduto){

@@ -1,5 +1,6 @@
 import { iniciarContagemLogado } from "./auth.js";
 import { atualizarCarrinhoVisual } from "./carrinho.js";
+import { checkout } from "./compras.js";
 import { criarCarrinho, criarCarrinhoVisitante, diminuirProdutoCarrinho, diminuirProdutoCarrinhoVisitante, getCarrinhoCliente, getCarrinhoVisitante, getProdutos, getTimerLogin, getUsuarioLogado, removerProdutoCarrinho, removerProdutoCarrinhoVisitante, resetarTempoLogin, setUsuarioLogado } from "./storage.js";
 import { detalhesProdutos, protecaoLogin } from "./ui.js";
 
@@ -9,7 +10,7 @@ window.onload = function(){
     const filtros = document.querySelector('#formulario-filtros')
     
     protecaoLogin()
-
+    checkout()
     getProdutos().forEach(element => {
 
         let produto = element;

@@ -39,6 +39,43 @@
                     <button id="Adicionar-produto-dialog">Adicionar ao carrinho <img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho De Compras"></button>
                 </div>
             </dialog>
+            <dialog id="dialog-checkout">
+                <div>
+                    <div id="produtos-checkout">
+                        <p></p>
+                    </div>
+                    <h3 id="total-checkout">Total:</h3>
+                    <label for="cep">CEP: <input type="text" id="cep"></label><br><br>
+
+                    <h4>Forma de Pagamento:</h4>
+                    <label>
+                        <input type="radio" name="pagamento" value="pix" checked> Pix
+                    </label>
+                    <label>
+                        <input type="radio" name="pagamento" value="boleto"> Boleto
+                    </label>
+                    <label>
+                        <input type="radio" name="pagamento" value="cartao"> Cartão de Crédito
+                    </label><br><br>
+
+                    
+                    <div id="dados-cartao">
+                        <label for="numero-cartao">Número do Cartão: 
+                            <input type="text" id="numero-cartao" maxlength="19" placeholder="0000 0000 0000 0000">
+                        </label><br><br>
+                        
+                        <label for="validade-cartao">Validade: 
+                            <input type="text" id="validade-cartao" maxlength="5" placeholder="MM/AA">
+                        </label><br><br>
+                        
+                        <label for="cvv-cartao">CVV: 
+                            <input type="text" id="cvv-cartao" maxlength="4" placeholder="123">
+                        </label><br><br>
+                    </div>
+
+                    <button type="button" id="btn-finalizar">Finalizar Pagamento</button>
+                </div>
+            </dialog>
             <section id="mensagem-compra">
                 <h2>Compra Finalizada!</h2>
                 <p>Numero do pedido: CP001</p>
@@ -53,7 +90,6 @@
             <section id="carrinho">
                 <h2>Carrinho <img src="imagens/icones/carrinhodecompras.png" alt="carrinho de compras"></h2>
                 <h3 id="total">Total: </h3>  
-                <label for="cep">CEP: <input type="text" id="cep"><br><br>
                 <button id="confirmar-compra">Finalizar Compra</button>
                 <label for="cupom">Aplicar Cupom: <input type="text" id="cupom"> <img src="imagens/icones/marca-de-verificacao.png" id="cupom-valido" alt="Cupom Valido"></label>
                 <div id="produtos-carrinho">

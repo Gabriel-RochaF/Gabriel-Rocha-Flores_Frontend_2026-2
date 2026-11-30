@@ -45,8 +45,8 @@ function aplicarCupom(valor, cupom){
         default:
             break;
     }
-    return valor
     atualizarCarrinhoVisual()
+    return valor    
 }
 export function atualizarCarrinhoVisual(){
     const areaProdutosCarrinho = document.querySelector("#produtos-carrinho")
@@ -169,4 +169,34 @@ export function atualizarCarrinhoVisual(){
                 document.querySelector("#carrinho").style.display = "none"
             }
         }
+}
+
+export function calcularFrete(cep) {
+  const cepLimpo = String(cep).replace(/\D/g, '');
+
+  if (cepLimpo.length !== 8) {
+    return { erro: true, mensagem: "CEP inválido. Digite 8 números." };
+  }
+
+  const cepNumero = Number(cepLimpo);
+  let valorFrete = 0;
+  let regiao = "";
+
+  if (cepNumero >= 1000000 && cepNumero <= 39999999) {
+    regiao = "Sudeste";
+    valorFrete = 15.00;
+  } else if (cepNumero >= 70000000 && cepNumero <= 99999999) {
+    regiao = "Sul / Centro-Oeste";
+    valorFrete = 25.00;
+  } else {
+    regiao = "Norte / Nordeste";
+    valorFrete = 35.00;
+  }
+
+  return {
+    erro: false,
+    cep: cepLimpo,
+    regiao: regiao,
+    frete: valorFrete
+  };
 }

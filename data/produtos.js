@@ -114,5 +114,3 @@ produtos.push(new Produto(
     50    
 ))
 
-definirProdutos(produtos)
-

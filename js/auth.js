@@ -147,7 +147,11 @@ window.onload = async function login(){
                 });
             }
             setTimerLogin()
-            window.location.href = "index.html"
+            if(getCarrinhoVisitante()){
+                window.location.href = "login.html"
+            } else {
+                window.location.href = "index.html"
+            }
         } else {
             alert("Ocorreu um erro, tente novamente mais tarde")
         }
