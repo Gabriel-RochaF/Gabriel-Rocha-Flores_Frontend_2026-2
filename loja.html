@@ -8,21 +8,36 @@
             @import url(css/Stylesheet.css);
         </style>
         <script type="module" src="js/produtos.js"></script>
+        <script type="module" src="js/ui.js"></script>
     </head>
     <body>
         <header>
             <a href="index.html"><img src="imagens/variados/super-show-supermercado-seeklogo.png" alt="Logo Super Show Supermercados" class="logo"></a>
             <h1>Super Show Supermercados</h1>
             <nav class="links">
-                <a href="cadastro.html" >Cadastrar</a>
-                <a href="login.html" >Entrar</a>
-                <a href="perfil.html" ><img src="imagens/icones/perfil-de-usuario.png" alt="perfil"></a>
-                <a href="loja.html" aria-current="page"><img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho de compras"></a>
-                <a href="relatorios.html" ><img src="imagens/icones/tabela.png" alt="tabela relatorios"></a>
+                <div>
+                    <p id="tempo-restante-logado">Tempo restante Logado: </p>
+                    <h3 id="ola-cliente">Ola cliente</h3>
+                </div>
+                <a href="cadastro.html" id="link-cadastro" >Cadastrar</a>
+                <a href="login.html" id="link-login" >Entrar</a>
+                <a href="perfil.html" id="link-perfil"><img src="imagens/icones/perfil-de-usuario.png" alt="perfil"></a>
+                <a href="loja.html" id="link-loja"><img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho de compras"></a>
+                <a href="relatorios.html" id="link-relatorios"><img src="imagens/icones/tabela.png" alt="tabela relatorios"></a>
+                <button type="button" id="sair-da-conta">Sair <img src="imagens/icones/sair.png" alt="porta para sair da conta"></button>
             </nav>
         </header>
         <main id="loja">
-            
+            <dialog id="dialog-produto">
+                <img id="dialog-img-produto">
+                <div>
+                    <h3 id="dialog-nome-produto"></h3>
+                    <h4 id="dialog-categoria-produto"></h4>
+                    <p id="dialog-descricao-produto"></p>
+                    <h4 id="dialog-preço-produto"></h4>
+                    <button id="Adicionar-produto-dialog">Adicionar ao carrinho <img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho De Compras"></button>
+                </div>
+            </dialog>
             <section id="mensagem-compra">
                 <h2>Compra Finalizada!</h2>
                 <p>Numero do pedido: CP001</p>
@@ -36,32 +51,18 @@
             </section>
             <section id="carrinho">
                 <h2>Carrinho <img src="imagens/icones/carrinhodecompras.png" alt="carrinho de compras"></h2>
-                <h3 id="total">Total: R$59,44 </h3>                
+                <h3 id="total">Total: </h3>                
                 <button id="confirmar-compra">Finalizar Compra</button>
                 <div id="produtos-carrinho">
-                    <div class="produto">             
-                        <img src="imagens/Produtos/Arroz.png" alt="arroz" class="imagens-produtos">
-                        <h3>Arroz Tio João 5 kg</h3>
-                        <h4>R$ 21,39</h4>
-                        <label for="quantidade-arroz"><input type="number" name="quantidade-arroz" id="quantidade-arroz" min="1" max="15" value="1" > Subtotal: R$ 21.39</label>
-                        <button id="remover-arroz">remover do carrinho</button>
-                    </div>
-                    <div class="produto">
-                        <img src="imagens/Produtos/feijao.png" alt="feijao" class="imagens-produtos">
-                        <h3>Feijão Carioca 1 kg</h3>
-                        <h4>R$ 13,79</h4>
-                        <label for="quantidade-feijao"><input type="number" name="quantidade-feijao" id="quantidade-feijao" min="1" max="15" value="2" > Subtotal: R$ 27.58</label>
-                        <button id="remover-feijao">remover do carrinho</button>
-                        
-                    </div>
-                    <div class="produto">
-                        <img src="imagens/Produtos/batata.png" alt="batata" class="imagens-produtos">
-                        <h3>Batata Inglesa</h3>
-                        <h4>R$ 3,49/kg</h4>
-                        <label for="quantidade-batata"><input type="number" name="quantidade-batata" id="quantidade-batata" min="1" max="15" value="3" > Subtotal: R$ 10.47</label>
-                        <button id="remover-batata">remover do carrinho</button>
-                        
-                    </div>
+                    <template>
+                        <div class="produto">
+                            <img class="imagens-produtos">
+                            <h3></h3>
+                            <h4></h4>
+                            <label><input type="number" min="1" max="15" value="3" >Subtotal:</label>
+                            <button id="remover-batata">remover do carrinho</button>
+                        </div>
+                    </template>
                 </div>
                 <br>
                 <hr>

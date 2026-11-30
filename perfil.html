@@ -7,43 +7,65 @@
         <style>
             @import url(css/Stylesheet.css);
         </style>
+        <script type="module" src="js/clientes.js"></script>
+        <script type="module" src="js/ui.js"></script>
     </head>
     <body>
         <header>
             <a href="index.html"><img src="imagens/variados/super-show-supermercado-seeklogo.png" alt="Logo Super Show Supermercados" class="logo"></a>
             <h1>Super Show Supermercados</h1>
             <nav class="links">
-                <a href="cadastro.html" >Cadastrar</a>
-                <a href="login.html" >Entrar</a>
-                <a href="perfil.html" aria-current="page"><img src="imagens/icones/perfil-de-usuario.png" alt="perfil"></a>
-                <a href="loja.html" ><img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho de compras"></a>
-                <a href="relatorios.html" ><img src="imagens/icones/tabela.png" alt="tabela relatorios"></a>
+                <div>
+                    <p id="tempo-restante-logado">Tempo restante Logado: </p>
+                    <h3 id="ola-cliente">Ola cliente</h3>
+                </div>
+                <a href="cadastro.html" id="link-cadastro" >Cadastrar</a>
+                <a href="login.html" id="link-login" >Entrar</a>
+                <a href="perfil.html" id="link-perfil"><img src="imagens/icones/perfil-de-usuario.png" alt="perfil"></a>
+                <a href="loja.html" id="link-loja"><img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho de compras"></a>
+                <a href="relatorios.html" id="link-relatorios"><img src="imagens/icones/tabela.png" alt="tabela relatorios"></a>
+                <button type="button" id="sair-da-conta">Sair <img src="imagens/icones/sair.png" alt="porta para sair da conta"></button>
             </nav>
         </header>
         <main>
             <section id="conta">
                 
-                <form action="index.html">
+                <form action="index.html" id="formulario-perfil">
                     <h2>Perfil</h2> <br>
-                    <label for="ID">ID:</label> <br>
-                    <input type="number" name="ID" id="ID" readonly value="0001"><br>
-                    <label for="nomeCadastro">Nome: </label> <br>
-                    <input type="text" name="nome" id="nomeCadastro" value="Cliente" required><br>
+                    <label for="id">ID:</label> <br>
+                    <input type="text" name="id" id="id" readonly><br>
+                    <label for="nome-cadastro">Nome: </label> <br>
+                    <input type="text" name="nome" id="nome-cadastro" required><br>
                     <label for="cpf">CPF: </label> <br>
-                    <input type="number" name="cpf" id="cpf" placeholder="000.000.000-00" pattern="\d{3}\.?\d{3}\.?\d{3}-?\d{2}" title="CPF" value="123.456.789-10" required><br>
+                    <input type="text" name="cpf" id="cpf" placeholder="000.000.000-00" title="CPF" required><br>
+                    <label for="email-cadastro">E-mail: </label> <br>
+                    <input type="email" name="email" id="email-cadastro" placeholder="email@exemplo.com" required><br>
                     <label for="telefone">Telefone: </label><br>
-                    <input type="number" name="telefone" id="telefone"> <br>
-                    <label for="emailCadastro">E-mail: </label> <br>
-                    <input type="email" name="email" id="emailCadastro" placeholder="email@exemplo.com"  value="Cliente@exemplo.com" required><br>
-                    <label for="senha">Senha:</label> <br>
-                    <input type="password" name="senha" id="senha" minlength="8" value="12345678" required><br>
-                    <label for="senhaConfirmacao">Confirmação Senha: </label><br>
-                    <input type="password" name="senhaConfirmacao" id="senhaConfirmacao" minlength="8" value="12345678" required><br>
+                    <input type="text" name="telefone" id="telefone"> <br>
+                    <h3>Atualizar Senha</h3>
                     
+                    <label for="senha-confirmacao" class="senha">Coloque a senha antiga: <br>
+                        <input type="password" name="senhaConfirmacao" id="senha-confirmacao">
+                        <button type="button" id="visibilidade-senha-confirmacao" class="botao-visibilidade"><img src="imagens/icones/olhoAberto.png" alt="Olho para visualização de senha"></button>
+                    </label> <br>
+                    <label for="senha" class="senha">Senha Nova:<br>
+                        <input type="password" name="senha" id="senha">
+                        <button type="button" id="visibilidade-senha" class="botao-visibilidade"><img src="imagens/icones/olhoAberto.png" alt="Olho para visualização de senha"></button>
+                    </label>                   
+                    <p id="nivel-forca-senha">força</p>
+                    <p id="aviso-senha">Dados Atualizados</p>
                     <div id="cadastrar">
-                        <input type="submit" name="AtualizarDados" value="Atualizar Dados" id="botaoCadastrar">
-                    </div>
+                        <input type="submit" name="AtualizarDados" value="Atualizar Dados" id="bota-cadastrar">
+                    </div>   
+                    <div id="deletar-conta">
+                        <button type="button" name="DeletarConta" id="botao-deletar-conta">Deletar Conta</button>
+                    </div>                 
                 </form>
+                <dialog id="dialogo-deletar-conta">
+                    <H2>Tem Certeza que deseja DELETAR sua conta?</H2>
+                    <button id="confirmar-deletar">Deletar</button>
+                    <button id="cancelar-deletar">Cancelar</button>
+                </dialog>
             </section>
             <section class="tabela">
                 <div>

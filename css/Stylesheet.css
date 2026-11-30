@@ -363,9 +363,20 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible 
     position: absolute;
     right: 10px;
     top: 0.5em;
-
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
 }
 .links a {
+    display: inline-block; 
+    padding: 8px;
+    border-radius: 5px;
+    border: 2px solid black;
+    transition: transform 0.3s ease;
+}
+.links button {
+    background: transparent;
+    margin: 0;
     display: inline-block; 
     padding: 8px;
     border-radius: 5px;
@@ -375,6 +386,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible 
 .links a:hover {
     background-color: rgba(255, 255, 254, 0.387);
     transform: translateY(-7px);
+}
+.links button:hover {
+    background-color: rgba(255, 255, 254, 0.387);
+    transform: translateY(-7px);
+}
+.links button img {
+    position: relative;
+    left: -1px;
+    top: 2px;
+    max-height: 1em;
 }
 .links a img {
     position: relative;
@@ -539,7 +560,7 @@ td {
 .senha .botao-visibilidade {
     position: absolute;
     right: 0px;
-    top: 45%;
+    top: 50%;
     background: transparent;
     border: none;
     filter: brightness(0) invert(50%);
@@ -550,4 +571,102 @@ td {
     height: 2em;
     color: rgb(229, 2, 2);
     visibility: hidden;
+}
+
+#aviso-senha {
+    color: rgb(11, 171, 0);
+    font-weight: bold;
+    visibility: hidden;
+}
+#botao-deletar-conta{
+    padding: 10px;
+    border-radius: 10px;
+    border-width: 0px;
+    margin-top: 5px;
+    margin-bottom: 5px; 
+    border: 2px solid red !important;
+    color: red;
+    font-weight: bold;
+    background-color: rgba(29, 29, 29, 0.217);
+    width: 85%;
+}
+#dialogo-deletar-conta{
+    text-align: center;
+    background-color: rgb(42, 0, 0);
+    color: rgb(255, 255, 255);
+    border: 5px solid rgb(144, 0, 0) !important;
+    border-radius: 10px;
+    width: 20em;
+}
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+#confirmar-deletar {
+    padding: 10px;
+    border-radius: 10px;
+    border-width: 0px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    color: red;
+    font-weight: bold;
+    border: 2px solid red !important;
+    background-color: rgba(89, 1, 1, 0.946);
+}
+#cancelar-deletar {
+    padding: 10px;
+    border-radius: 10px;
+    border-width: 0px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+#tempo-restante-logado {
+    margin: 0px;
+    visibility: hidden;
+    margin-bottom: 4px;
+}
+#ola-cliente{
+    visibility: hidden;
+    padding: 0;
+    margin: 0;
+}
+
+#dialog-produto{
+    width: 50em;
+    max-width: 90%;
+    height: fit-content;
+    padding: 15px;
+}
+#dialog-produto:open{
+    display: grid;
+    grid-template-columns: 55% 1fr;
+    grid-column-gap: 20px;
+    border: none;
+    border-radius: 20px;
+}
+
+#dialog-img-produto {
+    max-width: 100%;
+}
+#dialog-nome-produto {
+    font-size: xx-large;
+}
+#dialog-categoria-produto {
+    font-size: larger
+}
+#dialog-descricao-produto {
+    font-size:large
+}
+#Adicionar-produto-dialog{
+    display: inline-flex;     
+    align-items: center;      
+    justify-content: center;  
+    gap: 8px;                 
+    border-radius: 10px;
+    font-size: small;
+    padding: 15px;
+}
+#Adicionar-produto-dialog img{
+    max-height: 2em;
 }

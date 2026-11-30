@@ -14,17 +14,22 @@
             <a href="index.html"><img src="imagens/variados/super-show-supermercado-seeklogo.png" alt="Logo Super Show Supermercados" class="logo"></a>
             <h1>Super Show Supermercados</h1>
             <nav class="links">
-                <a href="cadastro.html" aria-current="page" >Cadastrar</a>
-                <a href="login.html" >Entrar</a>
-                <a href="perfil.html" ><img src="imagens/icones/perfil-de-usuario.png" alt="perfil"></a>
-                <a href="loja.html" ><img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho de compras"></a>
-                <a href="relatorios.html" ><img src="imagens/icones/tabela.png" alt="tabela relatorios"></a>
+                <div>
+                    <p id="tempo-restante-logado">Tempo restante Logado: </p>
+                    <h3 id="ola-cliente">Ola cliente</h3>
+                </div>
+                <a href="cadastro.html" id="link-cadastro" >Cadastrar</a>
+                <a href="login.html" id="link-login" >Entrar</a>
+                <a href="perfil.html" id="link-perfil"><img src="imagens/icones/perfil-de-usuario.png" alt="perfil"></a>
+                <a href="loja.html" id="link-loja"><img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho de compras"></a>
+                <a href="relatorios.html" id="link-relatorios"><img src="imagens/icones/tabela.png" alt="tabela relatorios"></a>
+                <button type="button" id="sair-da-conta">Sair <img src="imagens/icones/sair.png" alt="porta para sair da conta"></button>
             </nav>
         </header>
         <main id="main-cadastro">
             <section id="conta">
                 
-                <form action="index.html" id="form-cadastro">
+                <form action="index.html" id="formulario-cadastro">
                     <a href="login.html" id="login-link">já sou cliente &#8594;</a>
                     <h2>Cadastre-se</h2>
                     <label for="nome-cadastro">Nome: </label><br>
@@ -44,7 +49,6 @@
                         <input type="password" name="senhaConfirmacao" id="senha-confirmacao">
                         <button type="button" id="visibilidade-senha-confirmacao" class="botao-visibilidade"><img src="imagens/icones/olhoAberto.png" alt="Olho para visualização de senha"></button>
                     </label><br>
-                    
                     <div id="cadastrar">
                         <input type="submit" name="Cadatrar" value="Cadatrar" id="botao-cadastrar">
                     </div>

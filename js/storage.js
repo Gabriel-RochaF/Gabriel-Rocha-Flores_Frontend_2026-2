@@ -1,13 +1,13 @@
+import { produtos } from "../data/produtos.js";
 import { criptografarSenha } from "./auth.js";
-
 
 export async function salvarDadosCliente(dados){
     try{
         let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
-    
-        const id = Date.now()
+        let id = gerarID()
         const usuario = {
-            id,
+            id : id,
+            perfil : "cliente",
             nome : dados.get("nome"),
             cpf : dados.get("cpf"),
             email : dados.get("email"),
@@ -26,21 +26,62 @@ export async function salvarDadosCliente(dados){
         }
         usuarios.push(usuario)
         localStorage.setItem("usuarios", JSON.stringify(usuarios))
-        usuarioLogado(usuario)
+        setUsuarioLogado(usuario)
         return true
     } catch (error){
         console.log("ERRO:" + error)
         return false
     }
 }
-export function usuarioLogado(usuario){
+
+export async function atualizarDadosClientes(dados) {
+    try{
+        const usuarios = JSON.parse(localStorage.getItem("usuarios"))
+        const usuariosAtualizado = await Promise.all(usuarios.map(async (usuario) => {
+            if (usuario.id === getUsuarioLogado().id){
+                let usuarioEditado
+                if(dados.get("senha").trim() !== ""){
+                    usuarioEditado = {
+                        ...usuario,
+                        nome : dados.get("nome"),
+                        cpf : dados.get("cpf"),
+                        email : dados.get("email"),
+                        telefone : dados.get("telefone"),
+                        senha : await criptografarSenha(dados.get("senha"),getUsuarioLogado().id)
+                    }
+                } else {
+                    usuarioEditado = {
+                        ...usuario,
+                        nome : dados.get("nome"),
+                        cpf : dados.get("cpf"),
+                        email : dados.get("email"),
+                        telefone : dados.get("telefone")
+                    } 
+                }
+                setUsuarioLogado(usuarioEditado);
+                return usuarioEditado;
+            }
+            return usuario;
+        }))
+
+        localStorage.setItem("usuarios",JSON.stringify(usuariosAtualizado))
+        return true
+    } catch (error){
+        console.log("ERRO:" + error)
+        return false
+    }
+}
+export function setUsuarioLogado(usuario){
     try {
         localStorage.setItem("usuario",JSON.stringify(usuario))
         return true
     } catch (error){
         return false
-    }
-    
+    }   
+}
+
+export function getUsuarioLogado(){
+    return JSON.parse(localStorage.getItem("usuario"))
 }
 export function getUsuarios(){
     let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
@@ -53,12 +94,170 @@ export function setFimTimer(){
         fimTimer = Date.now() + 60000
         localStorage.setItem("fimTimer", fimTimer)
     }
-    return fimTimer
+    return Number(fimTimer)
 }
 export function getFimTimer(){
-    return localStorage.getItem("fimTimer")
+    const fimTimer = localStorage.getItem("fimTimer")
+    return fimTimer ? Number(fimTimer) : null
 }
 
 export function removeTimer(){
     localStorage.removeItem("fimTimer");
+}
+export function setTimerLogin(){
+    let fimTimer = localStorage.getItem("fimTimerLogin")
+
+    if (!fimTimer) {
+        fimTimer = Date.now() + 1800000
+        localStorage.setItem("fimTimerLogin", fimTimer)
+    }
+    return Number(fimTimer)
+}
+
+export function resetarTempoLogin(){
+    let fimTimer = localStorage.getItem("fimTimerLogin")
+    if (fimTimer) {
+        fimTimer = Date.now() + 1800000
+        localStorage.setItem("fimTimerLogin", fimTimer)
+    }
+}
+export function getTimerLogin(){
+    const fimTimer = localStorage.getItem("fimTimerLogin")
+    return fimTimer ? Number(fimTimer) : null
+}
+
+export function removeTimerLogin(){
+    localStorage.removeItem("fimTimerLogin");
+}
+
+export function verificaEmailNovoJaCadastrado(email){
+    let usuarios = JSON.parse(localStorage.getItem("usuarios"))
+    let emailJaCadastrado = false
+    const usuariosAtualizado = usuarios.map(async (usuario) => {
+        if (usuario.id !== getUsuarioLogado().id && usuario.email === email){
+            emailJaCadastrado = true
+        }
+    })
+    return emailJaCadastrado
+}
+
+export function verificaCPFNovoJaCadastrado(cpf){
+    let usuarios = JSON.parse(localStorage.getItem("usuarios"))
+    let cpfJaCadastrado = false
+    const usuariosAtualizado = usuarios.map(async (usuario) => {
+        if (usuario.id !== getUsuarioLogado().id && usuario.cpf === cpf){
+            cpfJaCadastrado = true
+        }
+    })
+    return cpfJaCadastrado
+}
+
+export function dadosDiferentes(dados){
+    if (getUsuarioLogado().nome !== dados.get("nome")){
+        return true
+    } else if (getUsuarioLogado().cpf !== dados.get("cpf")){
+        return true
+    } else if (getUsuarioLogado().email !== dados.get("email")){
+        return true
+    } else if (getUsuarioLogado().senha !== dados.get("senha") && dados.get("senha").trim() !== ""){
+        return true
+    } else if (getUsuarioLogado().telefone !== dados.get("telefone")){
+        return true
+    }
+    return false
+}
+
+export function deletarConta(){
+    let usuario = getUsuarioLogado()
+    let usuarios = getUsuarios();
+
+    let usuariosAtualizados = usuarios.filter((u) => u.id !== usuario.id)
+
+    localStorage.setItem("usuarios",JSON.stringify(usuariosAtualizados))
+    localStorage.removeItem("usuario")
+    return usuario
+}
+
+export function deslogar(){
+    localStorage.removeItem("usuario")
+    removeTimerLogin();
+}
+
+export async function criarAdministrador(){
+    const emailAdministrador = "SuperShow@admin.com.br"
+    const usuarios = getUsuarios()
+    if (!usuarios.some(usuario => usuario.email === emailAdministrador)){
+        const id = gerarID()
+        const usuario = {
+            id : id,
+            perfil : "administrador",
+            nome : "Administrador site",
+            cpf : "198.701.171-63",
+            email : emailAdministrador,
+            telefone : "(48) 98412-3759",
+            senha : await criptografarSenha("12345678",id)
+        }
+        usuarios.push(usuario)
+        localStorage.setItem("usuarios", JSON.stringify(usuarios))
+    };
+}
+
+function gerarID(){
+    const usuarios = getUsuarios()
+    let id;
+    for (let index = 0; index <= usuarios.length; index++) {            
+        const idTestado = "C" + String(index + 1).padStart(4,"0")
+        if (!usuarios.some(usuario => usuario.id === idTestado)){
+            id = idTestado
+            break
+        }
+    }
+    return id
+}
+
+export function getCarrinhoCliente(idCliente){
+    const carrinhos = JSON.parse(localStorage.getItem("carrinhos")) || []
+    return carrinhos.find(carrinho => carrinho.idCliente === idCliente) || null
+}
+
+export function criarCarrinho(idCliente,idproduto){
+    idproduto = Number(idproduto)
+    const carrinhos = JSON.parse(localStorage.getItem("carrinhos")) || []
+    const carrinhoExistente = carrinhos.find(c => c.idCliente === idCliente);
+
+    let produtosCarrinho = carrinhoExistente?.produtosCarrinho || []
+    let produtoJaNoCarrinho = produtosCarrinho.find(produto => produto.id === idproduto) || null
+    
+    let produtoCadastrado = produtos.find(p => p.id === idproduto)
+    
+    if (!produtoCadastrado){
+        return
+    }
+    if(produtoJaNoCarrinho){
+        produtoJaNoCarrinho.quantidade += 1
+    } else {
+        const produto = {
+            ...produtoCadastrado,
+            quantidade : 1,
+        }
+        produtosCarrinho.push(produto)
+    }
+    
+    const carrinho = {
+        idCliente : idCliente,
+        produtosCarrinho :  produtosCarrinho
+    }
+    let carrinhosAtualizados
+    if (carrinhoExistente){
+        carrinhosAtualizados = carrinhos.map(c => {
+            if (c.idCliente === idCliente){
+                c = carrinho        
+            }
+            return c
+        })
+    } else {
+        carrinhosAtualizados = carrinhos
+        carrinhosAtualizados.push(carrinho)
+    }
+    localStorage.setItem("carrinhos",JSON.stringify(carrinhosAtualizados))
 }

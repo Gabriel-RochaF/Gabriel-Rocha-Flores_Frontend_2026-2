@@ -1,18 +1,34 @@
-import {salvarDadosCliente} from "./storage.js";
+import { criptografarSenha, iniciarContagemLogado } from "./auth.js";
+import {atualizarDadosClientes, dadosDiferentes, getTimerLogin, getUsuarioLogado, resetarTempoLogin, salvarDadosCliente, setTimerLogin, verificaCPFNovoJaCadastrado, verificaEmailNovoJaCadastrado} from "./storage.js";
+import { botãoDeletar, protecaoLogin } from "./ui.js";
 import {mascaraCPF, mascaraTelefone, validarCPF, validarEmail, validarTelefone} from "./utils.js";
 
 window.onload = function(){
     
-    const formularioCadastro = document.querySelector("#form-cadastro")
-    const nome = formularioCadastro.querySelector("#nome-cadastro") 
-    const cpf = formularioCadastro.querySelector("#cpf")
-    const email = formularioCadastro.querySelector("#email-cadastro")
-    const telefone = formularioCadastro.querySelector("#telefone")
-    const senha = formularioCadastro.querySelector("#senha")
-    const senhaConfirmacao = formularioCadastro.querySelector("#senha-confirmacao")
+    let formulario = document.querySelector("#formulario-cadastro")
+    if (!formulario){
+        formulario = document.querySelector("#formulario-perfil")
+        const id = formulario.querySelector("#id")
+    }
+    const nome = formulario.querySelector("#nome-cadastro") 
+    const cpf = formulario.querySelector("#cpf")
+    const email = formulario.querySelector("#email-cadastro")
+    const telefone = formulario.querySelector("#telefone")
+    const senha = formulario.querySelector("#senha")
+    const senhaConfirmacao = formulario.querySelector("#senha-confirmacao")
     const barraForcaSenha = document.querySelector("#nivel-forca-senha")
     const botoesVisibilidade = document.querySelectorAll(".botao-visibilidade")
+    
     let visualizarSenha = false
+    botãoDeletar()
+    protecaoLogin()
+    if (formulario === document.querySelector("#formulario-perfil")){
+        id.value = getUsuarioLogado().id
+        nome.value = getUsuarioLogado().nome
+        cpf.value = getUsuarioLogado().cpf
+        email.value = getUsuarioLogado().email
+        telefone.value = getUsuarioLogado().telefone
+    }
     botoesVisibilidade.forEach(botao => {        
         let areaSenha = botao.previousElementSibling
         let img = botao.querySelector('img')
@@ -36,7 +52,7 @@ window.onload = function(){
         event.target.value = mascaraTelefone(event.target.value) 
     })
 
-    formularioCadastro.addEventListener('input', (event) => {
+    formulario.addEventListener('input', (event) => {
         event.target.setCustomValidity("")
     })
 
@@ -82,7 +98,7 @@ window.onload = function(){
         }        
         event.target.value = event.target.value.trim();
     })
-    formularioCadastro.addEventListener('submit',async (event) => {
+    formulario.addEventListener('submit',async (event) => {
         event.preventDefault()
         if (nome.value.trim().split(" ")[0].length< 3){
             nome.setCustomValidity("O Nome deve ter no minimo 3 caracteres");
@@ -115,31 +131,73 @@ window.onload = function(){
             return;
         }
 
-        if (senha.value.length < 8){
-            senha.setCustomValidity("A senha deve ter no minimo 8 caracteres");
-            senha.reportValidity();
-            return;
-        }
-        if (senha.value !== senhaConfirmacao.value){
-            senhaConfirmacao.setCustomValidity("As senhas não coincidem");
-            senhaConfirmacao.reportValidity();
-            return;
-        }
-
-        let salvouComSucesso = await salvarDadosCliente(new FormData(formularioCadastro))
-        if (salvouComSucesso === true){
-            window.location.href = "index.html"
-        } else if (salvouComSucesso === "email"){
-            email.setCustomValidity("Email ja cadastrado");
-            email.reportValidity();
-            return;
-        } else if (salvouComSucesso === "cpf"){
-            cpf.setCustomValidity("CPF ja cadastrado");
-            cpf.reportValidity();
-            return;
+        event.preventDefault
+        if (formulario !== document.querySelector("#formulario-perfil")){
+            if (senha.value.length < 8){
+                senha.setCustomValidity("A senha deve ter no minimo 8 caracteres");
+                senha.reportValidity();
+                return;
+            }
+            if (senha.value !== senhaConfirmacao.value){
+                senhaConfirmacao.setCustomValidity("As senhas não coincidem");
+                senhaConfirmacao.reportValidity();
+                return;
+            } else{
+                let salvouComSucesso = await salvarDadosCliente(new FormData(formulario))
+                if (salvouComSucesso === true){
+                    window.location.href = "index.html"
+                    setTimerLogin()
+                } else if (salvouComSucesso === "email"){
+                    email.setCustomValidity("Email ja cadastrado");
+                    email.reportValidity();
+                    return;
+                } else if (salvouComSucesso === "cpf"){
+                    cpf.setCustomValidity("CPF ja cadastrado");
+                    cpf.reportValidity();
+                    return;
+                } else {
+                    alert("Ocorreu um erro, tente novamente mais tarde")
+                }
+            }
         } else {
-            alert("Ocorreu um erro, tente novamente mais tarde")
-        }
-        
+            if (verificaEmailNovoJaCadastrado(email.value)){
+                email.setCustomValidity("Email ja cadastrado");
+                email.reportValidity();
+                return;
+            } else if (verificaCPFNovoJaCadastrado(cpf.value)){
+                cpf.setCustomValidity("CPF ja cadastrado");
+                cpf.reportValidity();
+                return;
+            }
+            if (senhaConfirmacao.value.trim() !== "" || senha.value.trim() !== ""){
+                if (senhaConfirmacao.value.length < 8){
+                    senhaConfirmacao.setCustomValidity("A senha deve ter no minimo 8 caracteres");
+                    senhaConfirmacao.reportValidity();
+                    return;
+                }
+                if (senha.value.length < 8){
+                    senha.setCustomValidity("A senha deve ter no minimo 8 caracteres");
+                    senha.reportValidity();
+                    return;
+                }
+                if (await criptografarSenha(senhaConfirmacao.value, getUsuarioLogado().id) !== getUsuarioLogado().senha){
+                    senhaConfirmacao.setCustomValidity("Senha Incorreta");
+                    senhaConfirmacao.reportValidity();
+                    return;
+                }
+            }
+            if (dadosDiferentes(new FormData(formulario))){
+                await atualizarDadosClientes(new FormData(formulario))
+                senhaConfirmacao.value = ""
+                senha.value = ""
+                barraForcaSenha.style.visibility = "hidden"
+                document.querySelector("#aviso-senha").style.visibility = "visible"
+                setTimeout(() => {
+                    document.querySelector("#aviso-senha").style.visibility = "hidden";
+                }, 3000);                
+            }
+            
+        }    
     })
+    
 }

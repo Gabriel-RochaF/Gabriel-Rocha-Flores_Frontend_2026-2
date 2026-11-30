@@ -1,5 +1,5 @@
-import { getFimTimer, getUsuarios, removeTimer, setFimTimer, usuarioLogado } from "./storage.js";
-
+import { getFimTimer, getTimerLogin, getUsuarios, removeTimer, removeTimerLogin, setFimTimer, setTimerLogin, setUsuarioLogado,resetarTempoLogin, deslogar, getUsuarioLogado } from "./storage.js";
+import { protecaoLogin } from "./ui.js";
 async function gerarSaltPorId(id) {
     const codificador = new TextEncoder();
     const idComPrefixo = `super-show-supermercados-cripto-v1:cliente${String(id)}`;
@@ -38,23 +38,70 @@ export async function criptografarSenha(senha,idCliente) {
     return hashArray.map(b => b.toString(16).padStart(2,"0")).join("");
 
 }
-window.onload = function login(){
+window.onload = async function login(){
+    await protecaoLogin()
     let formulariologin = document.querySelector("#formulario-login")
     let email = formulariologin.querySelector("#email-login")
     let senha = formulariologin.querySelector("#senha")
     let usuarios = getUsuarios();
     let avisosLogin = formulariologin.querySelector("#avisos-login")
     let tentativas = 0;    
+    let intervaloTimer = null;
+    const botoesVisibilidade = document.querySelectorAll(".botao-visibilidade")
+    let visualizarSenha = false
+    botoesVisibilidade.forEach(botao => {        
+        let areaSenha = botao.previousElementSibling
+        let img = botao.querySelector('img')
+        botao.addEventListener('click',(event)=>{
+            if (!visualizarSenha) {
+                img.src = "imagens/icones/olhoFechado.png"
+                visualizarSenha = !visualizarSenha
+                areaSenha.type = "text"
+            } else {
+                img.src = "imagens/icones/olhoAberto.png"
+                visualizarSenha = !visualizarSenha
+                areaSenha.type = "password"
+            }
+        })
+    });
+    
+    let timerLogado = getTimerLogin();
+    if (timerLogado !== null && Date.now() < timerLogado){
+        iniciarContagemLogado(timerLogado);
+    }
 
+    function iniciarContagem(fimTimer) {
+        clearInterval(intervaloTimer);
+
+        const atualizarTela = () => {
+            let tempoRestante = Math.trunc(((fimTimer - Date.now()) / 1000));
+            if (tempoRestante > 0){
+                avisosLogin.style.visibility = "visible";
+                avisosLogin.textContent = "Muitas tentativas incorretas. Tente novamente em " + tempoRestante + " s"
+            } else {
+                clearInterval(intervaloTimer);
+                avisosLogin.style.visibility = "hidden";
+                avisosLogin.textContent = "";
+                removeTimer();
+                tentativas = 0;
+            }
+
+        }
+        atualizarTela();
+        intervaloTimer = setInterval(atualizarTela,1000);
+    }
+
+    let timerInicial = getFimTimer();
+    if (timerInicial !== null && Date.now() < timerInicial){
+        iniciarContagem(timerInicial);
+    }
     formulariologin.addEventListener('submit',async (event) =>{
         let fimTimer = getFimTimer();
         event.preventDefault();
         console.log(fimTimer)
         console.log(tentativas)
         if (fimTimer !== null && Date.now() < fimTimer ){
-            avisosLogin.style.visibility = "visible"
-            let tempoRestante = Math.trunc((fimTimer - Date.now()) /1000)
-            avisosLogin.textContent = "Muitas tentativas incorretas. Tente novamente em " + tempoRestante + " s"
+            iniciarContagem(fimTimer)
             return
         } else if (fimTimer !== null && Date.now() >= fimTimer){
             removeTimer()
@@ -62,10 +109,16 @@ window.onload = function login(){
         }
         avisosLogin.style.visibility = "hidden"
         let usuarioCadastrado = usuarios.find(element => element.email === email.value)
+        console.log(usuarioCadastrado)
         if (!usuarioCadastrado){
-            console.log(usuarioCadastrado)
-            email.setCustomValidity("Este email não foi cadastrado");
-            email.reportValidity();
+            tentativas ++
+            if (tentativas >= 3){
+                fimTimer = setFimTimer()
+                iniciarContagem(fimTimer)
+            } else {
+                avisosLogin.textContent = "Email ou senha inválidos"
+                avisosLogin.style.visibility = "visible"
+            }
             return;
         }
         const senhaCriptografada = await criptografarSenha(senha.value,usuarioCadastrado.id)
@@ -73,22 +126,56 @@ window.onload = function login(){
             return element.email === email.value && element.senha === senhaCriptografada
         })
         if (!senhaCorreta) {
-            avisosLogin.textContent = "Email ou senha inválidos"
-            avisosLogin.style.visibility = "visible"
             tentativas ++
             if (tentativas >= 3){
                 fimTimer = setFimTimer()
-                avisosLogin.textContent = "Muitas tentativas incorretas. Tente novamente em 60 s"
+                iniciarContagem(fimTimer)
+            } else {
+                avisosLogin.textContent = "Email ou senha inválidos"
+                avisosLogin.style.visibility = "visible"
             }
             return;
         }
 
-        let logado = await usuarioLogado(usuarioCadastrado)
+        let logado = await setUsuarioLogado(usuarioCadastrado)
         if (logado) {
+            setTimerLogin()
             window.location.href = "index.html"
         } else {
             alert("Ocorreu um erro, tente novamente mais tarde")
         }
     })
+
+    
 }
+
+export function iniciarContagemLogado(fimTimer) {
+        let intervaloTimer = null;
+        const tempoLogado = document.querySelector("#tempo-restante-logado")
+        clearInterval(intervaloTimer);
+
+        const atualizarTela = () => {
+            let tempoRestante = Math.trunc(((fimTimer - Date.now()) / 1000));
+            if (tempoRestante > 0){
+                const minutos = Math.floor(tempoRestante / 60);
+                const segundos = tempoRestante % 60;
+
+                tempoLogado.style.visibility = "visible";
+                tempoLogado.textContent = "Tempo restante Logado: " + String(minutos).padStart(2, '0') +":" + String(segundos).padStart(2, '0')
+            } else {
+                clearInterval(intervaloTimer);
+                tempoLogado.style.visibility = "hidden";
+                if (getUsuarioLogado()){
+                    alert("Login expirou")
+                    window.location.href = "index.html"
+                }
+                deslogar()
+            }
+
+        }
+        atualizarTela();
+        intervaloTimer = setInterval(atualizarTela,1000);
+    }
+
+
 
