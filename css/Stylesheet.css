@@ -670,3 +670,22 @@ dialog::backdrop {
 #Adicionar-produto-dialog img{
     max-height: 2em;
 }
+.adicionar-um{
+    top: 0 !important;
+    left: -1em;
+}
+.remover-um{
+    top: 0 !important;
+    width: 1.8em;
+    left: -2em;
+}
+#cupom {
+    width: 6em;
+}
+
+#cupom-valido {
+    position: relative;
+    visibility: hidden;
+    max-height: 1em;
+    top: 0.2em;
+}

@@ -1,5 +1,5 @@
-import { produtos } from "../data/produtos.js";
 import { criptografarSenha } from "./auth.js";
+import { atualizarCarrinhoVisual } from "./carrinho.js";
 
 export async function salvarDadosCliente(dados){
     try{
@@ -116,9 +116,11 @@ export function setTimerLogin(){
 
 export function resetarTempoLogin(){
     let fimTimer = localStorage.getItem("fimTimerLogin")
-    if (fimTimer) {
+    if (fimTimer && Date.now() < fimTimer) {
         fimTimer = Date.now() + 1800000
         localStorage.setItem("fimTimerLogin", fimTimer)
+    } else {
+        deslogar()
     }
 }
 export function getTimerLogin(){
@@ -228,7 +230,7 @@ export function criarCarrinho(idCliente,idproduto){
     let produtosCarrinho = carrinhoExistente?.produtosCarrinho || []
     let produtoJaNoCarrinho = produtosCarrinho.find(produto => produto.id === idproduto) || null
     
-    let produtoCadastrado = produtos.find(p => p.id === idproduto)
+    let produtoCadastrado = getProdutos().find(p => p.id === idproduto)
     
     if (!produtoCadastrado){
         return
@@ -260,4 +262,138 @@ export function criarCarrinho(idCliente,idproduto){
         carrinhosAtualizados.push(carrinho)
     }
     localStorage.setItem("carrinhos",JSON.stringify(carrinhosAtualizados))
+    atualizarCarrinhoVisual()
+}
+export function diminuirProdutoCarrinho(idCliente,idproduto){
+    idproduto = Number(idproduto)
+    const carrinhos = JSON.parse(localStorage.getItem("carrinhos")) || []
+    const carrinhoExistente = carrinhos.find(c => c.idCliente === idCliente);
+
+    let produtosCarrinho = carrinhoExistente?.produtosCarrinho || []
+    let produtoJaNoCarrinho = produtosCarrinho.find(produto => produto.id === idproduto) || null
+    
+    let produtoCadastrado = getProdutos().find(p => p.id === idproduto)
+    
+    if (!produtoCadastrado){
+        return
+    }
+    if (produtoJaNoCarrinho.quantidade - 1 > 0){
+        produtoJaNoCarrinho.quantidade -= 1
+    } else {
+        removerProdutoCarrinho(idproduto)
+        return
+    }
+   
+    
+    const carrinho = {
+        idCliente : idCliente,
+        produtosCarrinho :  produtosCarrinho
+    }
+    let carrinhosAtualizados
+    if (carrinhoExistente){
+        carrinhosAtualizados = carrinhos.map(c => {
+            if (c.idCliente === idCliente){
+                c = carrinho        
+            }
+            return c
+        })
+    } else {
+        carrinhosAtualizados = carrinhos
+        carrinhosAtualizados.push(carrinho)
+    }
+    localStorage.setItem("carrinhos",JSON.stringify(carrinhosAtualizados))
+    atualizarCarrinhoVisual()
+}
+export function getCarrinhos(){
+    return JSON.parse(localStorage.getItem("carrinhos")) || []
+}
+export function removerProdutoCarrinho(idproduto){
+    let carrinho = getCarrinhoCliente(getUsuarioLogado().id);
+    let carrinhos = getCarrinhos()
+
+    let produtosCarrinhoAtualizados = carrinho.produtosCarrinho.filter((p) => p.id !== Number(idproduto))
+    let carrinhoAtualizado = carrinho;
+    carrinhoAtualizado.produtosCarrinho = produtosCarrinhoAtualizados
+    let carrinhosAtualizados = carrinhos.filter((c) => c.idCliente !== getUsuarioLogado().id)
+    if (produtosCarrinhoAtualizados.length !== 0){
+        carrinhosAtualizados.push(carrinhoAtualizado)
+    }
+    localStorage.setItem("carrinhos",JSON.stringify(carrinhosAtualizados))
+    atualizarCarrinhoVisual()
+}
+
+export function definirProdutos(produtos){
+    localStorage.setItem("produtos",JSON.stringify(produtos))
+}
+
+export function getProdutos(){
+    return JSON.parse(localStorage.getItem("produtos"))
+    
+}
+
+export function criarCarrinhoVisitante(idproduto){
+    idproduto = Number(idproduto)
+    const carrinhoVisitante = JSON.parse(localStorage.getItem("carrinhoVisitante")) || []
+
+    let produtoJaNoCarrinho = carrinhoVisitante.find(produto => produto.id === idproduto) || null
+    
+    let produtoCadastrado = getProdutos().find(p => p.id === idproduto)
+    
+    if (!produtoCadastrado){
+        return
+    }
+    if(produtoJaNoCarrinho){
+        produtoJaNoCarrinho.quantidade += 1
+    } else {
+        const produto = {
+            ...produtoCadastrado,
+            quantidade : 1,
+        }
+        carrinhoVisitante.push(produto)
+    }
+    
+    localStorage.setItem("carrinhoVisitante",JSON.stringify(carrinhoVisitante))
+    atualizarCarrinhoVisual()
+}
+
+export function getCarrinhoVisitante(){
+    return JSON.parse(localStorage.getItem("carrinhoVisitante"))
+}
+
+export function removerProdutoCarrinhoVisitante(idproduto){
+    let carrinho = getCarrinhoVisitante()
+
+    carrinho = carrinho.filter((p) => p.id !== Number(idproduto))
+    
+    localStorage.setItem("carrinhoVisitante",JSON.stringify(carrinho))
+    if (getCarrinhoVisitante().length < 1){
+        localStorage.removeItem("carrinhoVisitante")
+    }
+    atualizarCarrinhoVisual()
+}
+
+export function diminuirProdutoCarrinhoVisitante(idproduto){
+    idproduto = Number(idproduto)
+    const carrinhoVisitante = JSON.parse(localStorage.getItem("carrinhoVisitante")) || []
+
+    let produtoJaNoCarrinho = carrinhoVisitante.find(produto => produto.id === idproduto) || null
+    
+    let produtoCadastrado = getProdutos().find(p => p.id === idproduto)
+    
+    if (!produtoCadastrado){
+        return
+    }
+    if (produtoJaNoCarrinho.quantidade - 1 > 0){
+        produtoJaNoCarrinho.quantidade -= 1
+    } else {
+        removerProdutoCarrinhoVisitante(idproduto)
+        return
+    }
+   
+    localStorage.setItem("carrinhoVisitante",JSON.stringify(carrinhoVisitante))
+    atualizarCarrinhoVisual()
+}
+
+export function excluirCarrinhoVisitante(){
+    localStorage.removeItem("carrinhoVisitante")
 }

@@ -1,4 +1,4 @@
-import { getFimTimer, getTimerLogin, getUsuarios, removeTimer, removeTimerLogin, setFimTimer, setTimerLogin, setUsuarioLogado,resetarTempoLogin, deslogar, getUsuarioLogado } from "./storage.js";
+import { getFimTimer, getTimerLogin, getUsuarios, removeTimer, removeTimerLogin, setFimTimer, setTimerLogin, setUsuarioLogado,resetarTempoLogin, deslogar, getUsuarioLogado, getCarrinhoVisitante, criarCarrinho, excluirCarrinhoVisitante } from "./storage.js";
 import { protecaoLogin } from "./ui.js";
 async function gerarSaltPorId(id) {
     const codificador = new TextEncoder();
@@ -139,6 +139,13 @@ window.onload = async function login(){
 
         let logado = await setUsuarioLogado(usuarioCadastrado)
         if (logado) {
+            let carrinhoVisitante = getCarrinhoVisitante()
+            if (carrinhoVisitante){
+                carrinhoVisitante.forEach(produto => {
+                    criarCarrinho(getUsuarioLogado().id, produto.id)
+                    excluirCarrinhoVisitante()
+                });
+            }
             setTimerLogin()
             window.location.href = "index.html"
         } else {
@@ -176,6 +183,7 @@ export function iniciarContagemLogado(fimTimer) {
         atualizarTela();
         intervaloTimer = setInterval(atualizarTela,1000);
     }
+
 
 
 

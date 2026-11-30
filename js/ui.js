@@ -1,5 +1,5 @@
 import { iniciarContagemLogado } from "./auth.js"
-import { criarAdministrador, deletarConta, deslogar, getTimerLogin, getUsuarioLogado, removeTimerLogin, resetarTempoLogin } from "./storage.js"
+import { criarAdministrador, criarCarrinho, criarCarrinhoVisitante, deletarConta, deslogar, getTimerLogin, getUsuarioLogado, removeTimerLogin, resetarTempoLogin } from "./storage.js"
 
 export async function protecaoLogin(){
     await criarAdministrador()
@@ -71,21 +71,32 @@ export function detalhesProdutos(produto, elemento){
     const dialogoNomeProduto = document.querySelector("#dialog-nome-produto")
     const dialogoCategoriaProduto = document.querySelector("#dialog-categoria-produto")
     const dialogoDescricaoProduto = document.querySelector("#dialog-descricao-produto")
+    const dialogoEstoque = document.querySelector("#dialog-estoque")
     const dialogoprecoProduto = document.querySelector("#dialog-preço-produto")
-
+    const dialogoAdicionarProduto = document.querySelector("#Adicionar-produto-dialog")
     elemento.addEventListener('click', event => {
-        if(event.target.closest('button')){
+        if(event.target !== elemento && event.target.tagName !== 'IMG'){
             return
         }
-        console.log("teste")
+        dialogoProduto.showModal()
         dialogoImgProduto.src = produto.imagem
         dialogoImgProduto.alt = produto.nome
         dialogoNomeProduto.innerText = produto.nome
         dialogoCategoriaProduto.innerText = "Categoria: "+ produto.categoria
         dialogoDescricaoProduto.innerText = produto.descricao
+        dialogoEstoque.innerText = "Estoque: " + produto.estoque
         dialogoprecoProduto.innerText =  "R$ " + produto.preco.toFixed(2);
-        dialogoProduto.showModal()
+        dialogoAdicionarProduto.onclick = () =>{
+            let usuarioLogado = getUsuarioLogado()
+            if(usuarioLogado){
+                criarCarrinho(usuarioLogado.id, produto.id)
+            }else{
+                criarCarrinhoVisitante(produto.id)
+            }
+            dialogoProduto.close()
+        }
     })
+   
     if (dialogoProduto){
         dialogoProduto.addEventListener('click', (evento)=>{
             if (evento.target === dialogoProduto){

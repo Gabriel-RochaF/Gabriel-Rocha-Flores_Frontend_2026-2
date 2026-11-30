@@ -35,6 +35,7 @@
                     <h4 id="dialog-categoria-produto"></h4>
                     <p id="dialog-descricao-produto"></p>
                     <h4 id="dialog-preço-produto"></h4>
+                    <h4 id="dialog-estoque"></h4>
                     <button id="Adicionar-produto-dialog">Adicionar ao carrinho <img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho De Compras"></button>
                 </div>
             </dialog>
@@ -51,19 +52,22 @@
             </section>
             <section id="carrinho">
                 <h2>Carrinho <img src="imagens/icones/carrinhodecompras.png" alt="carrinho de compras"></h2>
-                <h3 id="total">Total: </h3>                
+                <h3 id="total">Total: </h3>  
+                <label for="cep">CEP: <input type="text" id="cep"><br><br>
                 <button id="confirmar-compra">Finalizar Compra</button>
+                <label for="cupom">Aplicar Cupom: <input type="text" id="cupom"> <img src="imagens/icones/marca-de-verificacao.png" id="cupom-valido" alt="Cupom Valido"></label>
                 <div id="produtos-carrinho">
-                    <template>
-                        <div class="produto">
-                            <img class="imagens-produtos">
-                            <h3></h3>
-                            <h4></h4>
-                            <label><input type="number" min="1" max="15" value="3" >Subtotal:</label>
-                            <button id="remover-batata">remover do carrinho</button>
-                        </div>
-                    </template>
                 </div>
+                <template id="tmplt-carrinho">
+                    <div class="produto">
+                        <img class="imagens-produtos">
+                        <h3></h3>
+                        <h4></h4>
+                        <label><input type="number" min="1" max="15" readonly><button class="adicionar-um">+</button><button class="remover-um">-</button> Subtotal:</label>
+                        
+                        <button class="botao-remover">remover do carrinho</button>
+                    </div>
+                </template>
                 <br>
                 <hr>
             </section>

@@ -1,34 +1,34 @@
-import { produtos } from "../data/produtos.js";
 import { iniciarContagemLogado } from "./auth.js";
-import { criarCarrinho, getTimerLogin, getUsuarioLogado, resetarTempoLogin, setUsuarioLogado } from "./storage.js";
+import { atualizarCarrinhoVisual } from "./carrinho.js";
+import { criarCarrinho, criarCarrinhoVisitante, diminuirProdutoCarrinho, diminuirProdutoCarrinhoVisitante, getCarrinhoCliente, getCarrinhoVisitante, getProdutos, getTimerLogin, getUsuarioLogado, removerProdutoCarrinho, removerProdutoCarrinhoVisitante, resetarTempoLogin, setUsuarioLogado } from "./storage.js";
 import { detalhesProdutos, protecaoLogin } from "./ui.js";
 
 
 window.onload = function(){
-    var template = document.querySelector('#tmplt');
+    let template = document.querySelector('#tmplt');
     const filtros = document.querySelector('#formulario-filtros')
     
     protecaoLogin()
 
-    produtos.forEach(element => {
+    getProdutos().forEach(element => {
 
-        var produto = element;
-        var copia = template.content.cloneNode(true);
+        let produto = element;
+        let copia = template.content.cloneNode(true);
 
-        var h3 = copia.querySelector('h3');
+        let h3 = copia.querySelector('h3');
         h3.innerHTML = element.nome;
 
-        var img = copia.querySelector('img');
+        let img = copia.querySelector('img');
         img.src = produto.imagem;
         img.alt = produto.nome;
 
-        var p = copia.querySelector('p');
+        let p = copia.querySelector('p');
         p.innerHTML = element.descricao;
 
-        var h4 = copia.querySelector('h4');
+        let h4 = copia.querySelector('h4');
         h4.insertAdjacentHTML('afterbegin', "R$ " + produto.preco.toFixed(2));
 
-        var botaoCarrinho = h4.querySelector('button');
+        let botaoCarrinho = h4.querySelector('button');
         botaoCarrinho.value = produto.id;
         
         botaoCarrinho.addEventListener('click',event =>{
@@ -36,13 +36,13 @@ window.onload = function(){
             if(usuarioLogado){
                 criarCarrinho(usuarioLogado.id, botaoCarrinho.value)
             }else{
-                window.location.href = "login.html"
+                criarCarrinhoVisitante(botaoCarrinho.value)
             }
         })
-        var div = copia.querySelector('div');
+        let div = copia.querySelector('div');
         div.classList.add("produto-" + produto.categoria);
 
-        var secao = document.querySelector("#" + produto.categoria);
+        let secao = document.querySelector("#" + produto.categoria);
         detalhesProdutos(produto,div)
         if (secao !== null){
             secao.appendChild(copia);
@@ -53,6 +53,8 @@ window.onload = function(){
         
     });
 
+    atualizarCarrinhoVisual()
+    
     const filtroPrecos = document.querySelectorAll(".filtro-preco");
     const seletorValor = document.querySelectorAll(".seletor-valor");
     filtroPrecos.forEach(caixa => {
@@ -213,7 +215,7 @@ window.onload = function(){
                 todosOsProdutos.forEach(element => {
                     let precoDoProduto;
                     let nomeProduto = element.querySelectorAll("h3");
-                    produtos.forEach(p => {
+                    getProdutos().forEach(p => {
                         if (p.nome == nomeProduto[0].innerText){
                             compararValor(p.preco,valorMinimo,valorMaximo,element)
                         }
@@ -236,7 +238,7 @@ window.onload = function(){
                 todosOsProdutos.forEach(element => {
                     let precoDoProduto;
                     let nomeProduto = element.querySelectorAll("h3");
-                    produtos.forEach(p => {
+                    getProdutos().forEach(p => {
                         if (p.nome == nomeProduto[0].innerText){
                             compararValor(p.preco,valorMinimo,valorMaximo,element)
                         }
@@ -266,4 +268,3 @@ function compararValor(preco, valorMinimo, valorMaximo, element){
         }
     }
 }
-

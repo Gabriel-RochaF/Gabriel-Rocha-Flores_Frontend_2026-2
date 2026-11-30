@@ -1,3 +1,5 @@
+import { definirProdutos } from "../js/storage.js"
+
 class Produto{
     constructor(id,nome, categoria, descricao, preco, imagem, estoque){
         this.id = id
@@ -112,5 +114,5 @@ produtos.push(new Produto(
     50    
 ))
 
-
+definirProdutos(produtos)
 
