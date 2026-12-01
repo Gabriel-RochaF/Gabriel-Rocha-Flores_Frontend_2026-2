@@ -1,3 +1,6 @@
+import { aplicarCupom, verificarCupom } from "./carrinho.js";
+import { getCarrinhoCliente } from "./storage.js";
+
 export function validarEmail(email){
     let regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regexEmail.test(email);
@@ -185,3 +188,29 @@ export function validarNome(campoNome){
   return false
 }
 
+export function getValorTotal(idCliente, cupom) {
+  const carrinho = getCarrinhoCliente(idCliente);
+
+  if (!carrinho || !carrinho.produtosCarrinho) {
+    return 0;
+  }
+
+  const valorTotal = carrinho.produtosCarrinho.reduce((total, produto) => {
+    const preco = produto.preco || 0;
+    const quantidade = produto.quantidade || 1;
+
+    return total + (preco * quantidade);
+  }, 0);
+  if (cupom){
+    const cupomVerificado = verificarCupom(cupom);
+
+    if (cupomVerificado) {
+      return aplicarCupom(valorTotal, cupomVerificado);
+    }
+  }
+
+  return valorTotal;
+}
+
+
+                

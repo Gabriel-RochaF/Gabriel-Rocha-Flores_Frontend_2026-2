@@ -45,8 +45,10 @@
                         <p></p>
                     </div>
                     <h3 id="total-checkout">Total:</h3>
+                    <h4 id="frete">Frete: insire um cep valido</h4>
                     <label for="cep">CEP: <input type="text" id="cep"></label><br>
-
+                    <h2 id="total-checkout-mais-frete">Total: </h2>                    
+                    <label for="cupom">Aplicar Cupom: <input type="text" id="cupom"> <img src="imagens/icones/marca-de-verificacao.png" id="cupom-valido" alt="Cupom Valido"></label>
                     <h4>Forma de Pagamento:</h4>
                     <label>
                         <input type="radio" name="pagamento" value="pix" checked> Pix
@@ -106,7 +108,6 @@
                 <h2>Carrinho <img src="imagens/icones/carrinhodecompras.png" alt="carrinho de compras"></h2>
                 <h3 id="total">Total: </h3>  
                 <button id="confirmar-compra">Finalizar Compra</button>
-                <label for="cupom">Aplicar Cupom: <input type="text" id="cupom"> <img src="imagens/icones/marca-de-verificacao.png" id="cupom-valido" alt="Cupom Valido"></label>
                 <div id="produtos-carrinho">
                 </div>
                 <template id="tmplt-carrinho">

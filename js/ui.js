@@ -1,5 +1,6 @@
 import { iniciarContagemLogado } from "./auth.js"
 import { criarAdministrador, criarCarrinho, criarCarrinhoVisitante, deletarConta, deslogar, getCarrinhoCliente, getTimerLogin, getUsuarioLogado, removeTimerLogin, resetarTempoLogin } from "./storage.js"
+import { getValorTotal } from "./utils.js"
 
 export async function protecaoLogin(){
     await criarAdministrador()
@@ -111,20 +112,24 @@ export function dialogoCheckout() {
     const produtosCheckout = document.querySelector("#produtos-checkout")
     const TotalCheckout = document.querySelector("#total-checkout")
     produtosCheckout.innerHTML = ""
-    let valorTotal = 0
+    let valorTotal = getValorTotal(getUsuarioLogado().id)
     document.querySelector("#chave-pix").value = ""
     document.querySelector("#nome-boleto").value = ""
     document.querySelector("#cpf-boleto").value = ""
     document.querySelector("#numero-cartao").value = ""
     document.querySelector("#validade-cartao").value = ""
     document.querySelector("#cvv-cartao").value = ""
+    document.querySelector("#cep").value = ""
+    document.querySelector("#frete").innerText = "Frete: insire um cep valido"
+    document.querySelector("#total-checkout-mais-frete").innerText = "Total:"
+    document.querySelector("#cupom").value = ""
+    document.querySelector("#cupom-valido").style.visibility = "hidden"
     getCarrinhoCliente(getUsuarioLogado().id).produtosCarrinho.forEach(produto => {
         let p = document.createElement("p")
-        valorTotal += produto.preco
         p.textContent = produto.quantidade + "x " + produto.nome + " : R$" + (produto.quantidade * produto.preco).toFixed(2)
         produtosCheckout.appendChild(p)
     });
-    TotalCheckout.innerText = "Total: R$" + valorTotal.toFixed(2)
+    TotalCheckout.innerText = "Total Produtos: R$" + valorTotal.toFixed(2)
     dialogoCheckout.showModal()
 
     if (dialogoCheckout){

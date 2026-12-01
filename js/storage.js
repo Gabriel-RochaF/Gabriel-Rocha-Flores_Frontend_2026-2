@@ -403,3 +403,4 @@ export function diminuirProdutoCarrinhoVisitante(idproduto){
 export function excluirCarrinhoVisitante(){
     localStorage.removeItem("carrinhoVisitante")
 }
+

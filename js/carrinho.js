@@ -1,5 +1,6 @@
 import { criarCarrinho, criarCarrinhoVisitante, diminuirProdutoCarrinho, diminuirProdutoCarrinhoVisitante, getCarrinhoCliente, getCarrinhoVisitante, getUsuarioLogado, removerProdutoCarrinho, removerProdutoCarrinhoVisitante } from "./storage.js";
 import { detalhesProdutos } from "./ui.js";
+import { getValorTotal } from "./utils.js";
 
 const cupomAceitos = [
         {
@@ -30,7 +31,7 @@ export function verificarCupom(cupom){
         return dadosCupom        
     }
 }
-function aplicarCupom(valor, cupom){
+export function aplicarCupom(valor, cupom){
     switch (cupom.tipo) {
         case "percentual":
             if (valor >= cupom.valorMinimo){
@@ -53,9 +54,8 @@ export function atualizarCarrinhoVisual(){
         if (areaProdutosCarrinho){
             areaProdutosCarrinho.innerHTML = "";
             const total = document.querySelector("#total")
-            const cupom = document.querySelector("#cupom")
             
-            let valorTotal = 0
+            let valorTotal = getValorTotal(getUsuarioLogado().id)
             let carrinho;
             let carrinhoVisitante;
             if(getUsuarioLogado()){
@@ -84,7 +84,6 @@ export function atualizarCarrinhoVisual(){
                     let botaoDiminuir = copiaTemplateCarrinho.querySelector(".remover-um")
                     let label = copiaTemplateCarrinho.querySelector('label')
                     label.insertAdjacentHTML('afterend', " R$" + (produto.quantidade * produto.preco).toFixed(2));
-                    valorTotal += produto.quantidade * produto.preco
                     botaoRemover.addEventListener('click', event =>{
                         removerProdutoCarrinho(produto.id)
                     })
@@ -126,7 +125,6 @@ export function atualizarCarrinhoVisual(){
                     let botaoDiminuir = copiaTemplateCarrinho.querySelector(".remover-um")
                     let label = copiaTemplateCarrinho.querySelector('label')
                     label.insertAdjacentHTML('afterend', " R$" + (produto.quantidade * produto.preco).toFixed(2));
-                    valorTotal += produto.quantidade * produto.preco
                     botaoRemover.addEventListener('click', event =>{
                         removerProdutoCarrinhoVisitante(produto.id)
                     })
@@ -146,24 +144,6 @@ export function atualizarCarrinhoVisual(){
 
                     areaProdutosCarrinho.appendChild(copiaTemplateCarrinho);
                 });
-                let cupomVerificado;
-                cupom.addEventListener('keydown', function(event) {
-                    let valorTotalComCupom
-                    if (event.key === 'Enter') {
-                        event.preventDefault(); 
-                        cupomVerificado = verificarCupom(cupom.value)
-                    }
-                    if(cupomVerificado){
-                        valorTotalComCupom = aplicarCupom(valorTotal,cupomVerificado)
-                        total.innerText = "Total: R$" + valorTotalComCupom.toFixed(2)
-                        document.querySelector("#cupom-valido").style.visibility = "visible"
-                    } else {
-                        total.innerText = "Total: R$" + valorTotal.toFixed(2)
-                        document.querySelector("#cupom-valido").style.visibility = "hidden"
-                    }
-                    
-                })
-                
                 total.innerText = "Total: R$" + valorTotal.toFixed(2)
             } else {
                 document.querySelector("#carrinho").style.display = "none"
