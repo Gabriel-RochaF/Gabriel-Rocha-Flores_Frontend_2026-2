@@ -122,13 +122,13 @@ function obterUltimos4Digitos(numero) {
 
 export function processarCartao(numero, validade, cvv) {
   if (!validarNumeroCartao(numero)) {
-    return { valido: false, erro: 'Número de cartão inválido.' };
+    return { valido: false, erro: "Número de cartão inválido." };
   }
-  if (!validarValidade(validade)) {
-    return { valido: false, erro: 'Cartão vencido ou data inválida.' };
+  if (!validarValidadeCartao(validade)) {
+    return { valido: false, erro: "Cartão vencido ou data inválida." };
   }
   if (!validarCVV(cvv)) {
-    return { valido: false, erro: 'CVV inválido.' };
+    return { valido: false, erro: "CVV inválido." };
   }
 
   return {
@@ -162,5 +162,26 @@ export function mascaraCVV(valor, maxDigitos = 3) {
   return valor
     .replace(/\D/g, "") 
     .slice(0, maxDigitos); 
+}
+
+export function validarPix(pix){
+  if (!validarEmail(pix) && !validarCPF(pix)){
+    return false
+  } else {
+    return true
+  }
+}
+
+export function validarNome(campoNome){
+  if (campoNome.value.trim().split(" ")[0].length< 3){      
+      return "O Nome deve ter no minimo 3 caracteres";
+  }
+  if (campoNome.value.trim().split(" ")[1]== undefined){      
+      return "Coloque nome e sobrenome";
+  }
+  if (campoNome.value.trim().split(" ")[1].length< 3){      
+      return "Sobrenome deve ter no minimo 3 caracteres";
+  }
+  return false
 }
 

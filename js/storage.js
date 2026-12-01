@@ -333,6 +333,7 @@ export function getProdutos(){
         return p
     } else {
         definirProdutos(produtos)
+        return getProdutos()
     }
 }
 

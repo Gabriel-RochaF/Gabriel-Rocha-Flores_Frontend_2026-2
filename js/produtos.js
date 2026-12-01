@@ -5,7 +5,7 @@ import { criarCarrinho, criarCarrinhoVisitante, diminuirProdutoCarrinho, diminui
 import { detalhesProdutos, protecaoLogin } from "./ui.js";
 
 
-window.onload = function(){
+window.onload = async function(){
     let template = document.querySelector('#tmplt');
     const filtros = document.querySelector('#formulario-filtros')
     

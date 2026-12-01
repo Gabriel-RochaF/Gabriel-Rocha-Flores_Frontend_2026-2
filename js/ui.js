@@ -112,6 +112,12 @@ export function dialogoCheckout() {
     const TotalCheckout = document.querySelector("#total-checkout")
     produtosCheckout.innerHTML = ""
     let valorTotal = 0
+    document.querySelector("#chave-pix").value = ""
+    document.querySelector("#nome-boleto").value = ""
+    document.querySelector("#cpf-boleto").value = ""
+    document.querySelector("#numero-cartao").value = ""
+    document.querySelector("#validade-cartao").value = ""
+    document.querySelector("#cvv-cartao").value = ""
     getCarrinhoCliente(getUsuarioLogado().id).produtosCarrinho.forEach(produto => {
         let p = document.createElement("p")
         valorTotal += produto.preco

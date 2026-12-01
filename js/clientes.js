@@ -100,19 +100,11 @@ window.onload = function(){
     })
     formulario.addEventListener('submit',async (event) => {
         event.preventDefault()
-        if (nome.value.trim().split(" ")[0].length< 3){
-            nome.setCustomValidity("O Nome deve ter no minimo 3 caracteres");
-            nome.reportValidity();
-            return;
-        }
-        if (nome.value.trim().split(" ")[1]== undefined){
-            nome.setCustomValidity("Coloque nome e sobrenome");
-            nome.reportValidity();
-            return;
-        }
-        if (nome.value.trim().split(" ")[1].length< 3){
-            nome.setCustomValidity("Sobrenome deve ter no minimo 3 caracteres");
-            nome.reportValidity();
+        let nomeinvalido = validarNome(nomeBoleto)
+        if (nomeinvalido){
+            nomeBoleto.setCustomValidity(nomeinvalido);
+            nomeBoleto.reportValidity();
+            nomeinvalido = ""
             return;
         }
         if (!validarCPF(cpf.value)){
