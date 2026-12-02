@@ -55,17 +55,22 @@ export function atualizarCarrinhoVisual(){
             areaProdutosCarrinho.innerHTML = "";
             const total = document.querySelector("#total")
             
-            let valorTotal = getValorTotal(getUsuarioLogado().id)
+            let valorTotal;
             let carrinho;
-            let carrinhoVisitante;
-            if(getUsuarioLogado()){
-                carrinho = getCarrinhoCliente(getUsuarioLogado().id)
+            let usuarioLogado = getUsuarioLogado()
+            if(usuarioLogado){
+                let temCarrinho = getCarrinhoCliente(getUsuarioLogado().id)
+                if (temCarrinho) {
+                    carrinho = temCarrinho.produtosCarrinho
+                    valorTotal = getValorTotal(getUsuarioLogado().id)
+                }
             } else{
-                carrinhoVisitante = getCarrinhoVisitante()
+                carrinho = getCarrinhoVisitante()
+                valorTotal = getValorTotal()
             }
             if (carrinho){
                 document.querySelector("#carrinho").style.display = ""
-                carrinho.produtosCarrinho.forEach(produto => {
+                carrinho.forEach(produto => {
                     let copiaTemplateCarrinho = document.querySelector("#tmplt-carrinho").content.cloneNode(true);
                     let h3 = copiaTemplateCarrinho.querySelector('h3');
                     h3.innerText = produto.nome;
@@ -84,67 +89,39 @@ export function atualizarCarrinhoVisual(){
                     let botaoDiminuir = copiaTemplateCarrinho.querySelector(".remover-um")
                     let label = copiaTemplateCarrinho.querySelector('label')
                     label.insertAdjacentHTML('afterend', " R$" + (produto.quantidade * produto.preco).toFixed(2));
-                    botaoRemover.addEventListener('click', event =>{
-                        removerProdutoCarrinho(produto.id)
-                    })
-                    botaoAumentar.addEventListener('click', event =>{
-                        criarCarrinho(getUsuarioLogado().id,produto.id)
-                        
-                    })
+                    if (usuarioLogado){
+                        botaoRemover.addEventListener('click', event =>{
+                            removerProdutoCarrinho(produto.id)
+                        })
+                        botaoAumentar.addEventListener('click', event =>{
+                            criarCarrinho(getUsuarioLogado().id,produto.id)
+                        })
+                        botaoDiminuir.addEventListener('click', event =>{
+                            diminuirProdutoCarrinho(getUsuarioLogado().id,produto.id)
+                        })
+                    } else {
+                        botaoRemover.addEventListener('click', event =>{
+                            removerProdutoCarrinhoVisitante(produto.id)
+                        })
+                        botaoAumentar.addEventListener('click', event =>{
+                            criarCarrinhoVisitante(produto.id)                            
+                        })
+                        botaoDiminuir.addEventListener('click', event =>{
+                            diminuirProdutoCarrinhoVisitante(produto.id)
+                        })
+                    }
+                    
                     if (produto.quantidade + 1 > produto.estoque){
                         botaoAumentar.disabled = true
                     } else {
                         botaoAumentar.disabled = false
                     }
-                    botaoDiminuir.addEventListener('click', event =>{
-                        diminuirProdutoCarrinho(getUsuarioLogado().id,produto.id)
-                    })
+                    
                     detalhesProdutos(produto,div)
 
                     areaProdutosCarrinho.appendChild(copiaTemplateCarrinho);
                 });       
                 total.innerText = "Total: R$" + valorTotal.toFixed(2)    
-            } else if(carrinhoVisitante){
-                document.querySelector("#carrinho").style.display = ""
-                carrinhoVisitante.forEach(produto => {
-                    let copiaTemplateCarrinho = document.querySelector("#tmplt-carrinho").content.cloneNode(true);
-                    let h3 = copiaTemplateCarrinho.querySelector('h3');
-                    h3.innerText = produto.nome;
-
-                    let img = copiaTemplateCarrinho.querySelector('img');
-                    img.src = produto.imagem;
-                    img.alt = produto.nome;
-                    let h4 = copiaTemplateCarrinho.querySelector('h4');
-                    h4.innerText = "Preço unitario: R$ " + produto.preco.toFixed(2);
-                    let input = copiaTemplateCarrinho.querySelector('input');
-                    input.id = "quantidade-"+ produto.nome.replaceAll(" ", "-").toLocaleLowerCase()
-                    input.value = produto.quantidade;
-                    let div = copiaTemplateCarrinho.querySelector('div');
-                    let botaoRemover = copiaTemplateCarrinho.querySelector(".botao-remover")
-                    let botaoAumentar = copiaTemplateCarrinho.querySelector(".adicionar-um")
-                    let botaoDiminuir = copiaTemplateCarrinho.querySelector(".remover-um")
-                    let label = copiaTemplateCarrinho.querySelector('label')
-                    label.insertAdjacentHTML('afterend', " R$" + (produto.quantidade * produto.preco).toFixed(2));
-                    botaoRemover.addEventListener('click', event =>{
-                        removerProdutoCarrinhoVisitante(produto.id)
-                    })
-                    botaoAumentar.addEventListener('click', event =>{
-                        criarCarrinhoVisitante(produto.id)
-                        
-                    })
-                    if (produto.quantidade + 1 > produto.estoque){
-                        botaoAumentar.disabled = true
-                    } else {
-                        botaoAumentar.disabled = false
-                    }
-                    botaoDiminuir.addEventListener('click', event =>{
-                        diminuirProdutoCarrinhoVisitante(produto.id)
-                    })
-                    detalhesProdutos(produto,div)
-
-                    areaProdutosCarrinho.appendChild(copiaTemplateCarrinho);
-                });
-                total.innerText = "Total: R$" + valorTotal.toFixed(2)
             } else {
                 document.querySelector("#carrinho").style.display = "none"
             }

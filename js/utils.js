@@ -1,5 +1,5 @@
 import { aplicarCupom, verificarCupom } from "./carrinho.js";
-import { getCarrinhoCliente } from "./storage.js";
+import { getCarrinhoCliente, getCarrinhoVisitante } from "./storage.js";
 
 export function validarEmail(email){
     let regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -189,8 +189,12 @@ export function validarNome(campoNome){
 }
 
 export function getValorTotal(idCliente, cupom) {
-  const carrinho = getCarrinhoCliente(idCliente);
-
+  let carrinho
+  if (idCliente){
+    carrinho = getCarrinhoCliente(idCliente);
+  } else {
+    carrinho = getCarrinhoVisitante()
+  }
   if (!carrinho || !carrinho.produtosCarrinho) {
     return 0;
   }
