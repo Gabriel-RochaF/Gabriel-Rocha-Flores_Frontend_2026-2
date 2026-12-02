@@ -404,3 +404,12 @@ export function excluirCarrinhoVisitante(){
     localStorage.removeItem("carrinhoVisitante")
 }
 
+export function salvarToast(mensagem){
+    localStorage.setItem("toastPendente",JSON.stringify(mensagem))
+}
+export function getToast(){
+    return JSON.parse(localStorage.getItem("toastPendente"))
+}
+export function removeToast(){
+    localStorage.removeItem("toastPendente")
+}

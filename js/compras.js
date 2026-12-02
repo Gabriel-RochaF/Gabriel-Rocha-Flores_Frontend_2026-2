@@ -1,4 +1,4 @@
-import { calcularFrete, verificarCupom } from "./carrinho.js"
+import { calcularFrete, verificarCupom, verificarValidadeCupom } from "./carrinho.js"
 import { getCarrinhoCliente, getUsuarioLogado } from "./storage.js"
 import { dialogoCheckout } from "./ui.js"
 import { getValorTotal, mascaraCartao, mascaraCEP, mascaraCPF, mascaraCVV, mascaraValidade, processarCartao, validarCPF, validarNome, validarPix } from "./utils.js"
@@ -10,7 +10,7 @@ export function checkout(){
     }
     botaoConfirma.addEventListener('click', () =>{
         if(!getUsuarioLogado()){
-            window.location.href = "login.html"
+            window.location.href = "login.html?redirect=loja.html&msg=login_necessario";
         } else {
             dialogoCheckout()
             const radioPix = document.querySelector('input[name="pagamento"][value="pix"]')
@@ -24,49 +24,80 @@ export function checkout(){
     const valorFrete = document.querySelector("#frete")
     let cupom = document.querySelector("#cupom")
     let cep = false;
-    cupom.addEventListener("keydown", (event) => {
+    let frete
+    cupom.addEventListener('keydown', (event) => {
         if (event.key === "Enter") {
             if (!cep){
                 campoCep.setCustomValidity("Insire um cep primeiro");
                 campoCep.reportValidity();
                 return;
             } else {
-                if (verificarCupom(cupom.value)){
-                    if (getValorTotal(getUsuarioLogado().id) >= verificarCupom(cupom.value).valorMinimo) {
-                        document.querySelector("#cupom-valido").style.visibility = "visible"
+                let cupomVerificado = verificarCupom(cupom.value)
+                if (cupomVerificado){
+                    if (verificarValidadeCupom(cupomVerificado)){
+                        if (getValorTotal(getUsuarioLogado().id) >= cupomVerificado.valorMinimo) {
+                            document.querySelector("#cupom-valido").style.visibility = "visible"
+                            atualizarTotal(cupomVerificado)
+                        } else {
+                            cupom.setCustomValidity("Valor total dos Produtos não atinge o minimo do cupom : R$" + verificarCupom(cupom.value).valorMinimo.toFixed(2));
+                            cupom.reportValidity();
+                        }
                     } else {
-                        cupom.setCustomValidity("Valor minimo do cupom não atingido : R$" + verificarCupom(cupom.value).valorMinimo.toFixed(2));
+                        cupom.setCustomValidity("Validade Cupom expirada");
                         cupom.reportValidity();
                     }
-
-                    atualizarTotal()
                 } else {
                     document.querySelector("#cupom-valido").style.visibility = "hidden"
+                    cupom.setCustomValidity("Cupom invalido");
+                    cupom.reportValidity();
                 }
             }
         }
+    });
+    cupom.addEventListener('input', (event) => {
+        atualizarTotal()
+        document.querySelector("#cupom-valido").style.visibility = "hidden"
     });
     
     campoCep.addEventListener('input', () =>{
         campoCep.value = mascaraCEP(campoCep.value)
         const cepValido = calcularFrete(campoCep.value)
-        
+        frete = cepValido.frete
         if (!cepValido.erro){
-            valorFrete.innerText = "Frete: R$" + cepValido.frete.toFixed(2)
-            atualizarTotal( cepValido.frete)
+            valorFrete.innerText = "Frete: R$" + frete.toFixed(2)
+            atualizarTotal()
             cep = true
+            frete = cepValido.frete
         } else {
             valorFrete.innerText = "Frete: insire um cep valido"
+            frete = null
             document.querySelector("#total-checkout-mais-frete").innerText = "Total:"
             cep = false
         }
     })
     const valorTotalComFrete = document.querySelector("#total-checkout-mais-frete")
-    function atualizarTotal(){
+    function atualizarTotal(cupomAceito){
         let valor
         
-        valor = getValorTotal(getUsuarioLogado().id, document.querySelector("#cupom").value)
-        valorTotalComFrete.innerText = "Total: R$" + valor.toFixed(2)
+        valor = getValorTotal(getUsuarioLogado().id)
+        frete = calcularFrete(campoCep.value).frete
+        valorFrete.innerText = "Frete: R$" + frete.toFixed(2)
+        if(cupomAceito){
+            if (cupomAceito.tipo === "frete_gratis"){
+                frete = 0.0
+                valorFrete.innerText = "Frete: GRATIS"
+            }else{
+                valor = getValorTotal(getUsuarioLogado().id,cupomAceito.codigo)
+                
+            }
+        }
+        
+        if(frete !== null){
+            valor = valor + frete
+            valorTotalComFrete.innerText = "Total: R$" + valor.toFixed(2)
+        } else {
+            valorTotalComFrete.innerText = "Total: "
+        }
     }
     const campoCpf = document.querySelector("#cpf-boleto")
     campoCpf.addEventListener('input', () =>{

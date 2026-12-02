@@ -1,5 +1,5 @@
 import { getFimTimer, getTimerLogin, getUsuarios, removeTimer, removeTimerLogin, setFimTimer, setTimerLogin, setUsuarioLogado,resetarTempoLogin, deslogar, getUsuarioLogado, getCarrinhoVisitante, criarCarrinho, excluirCarrinhoVisitante } from "./storage.js";
-import { protecaoLogin } from "./ui.js";
+import { mostrarToast, protecaoLogin } from "./ui.js";
 async function gerarSaltPorId(id) {
     const codificador = new TextEncoder();
     const idComPrefixo = `super-show-supermercados-cripto-v1:cliente${String(id)}`;
@@ -40,6 +40,13 @@ export async function criptografarSenha(senha,idCliente) {
 }
 window.onload = async function login(){
     await protecaoLogin()
+    const params = new URLSearchParams(window.location.search);
+    const paginaRetorno = params.get("redirect");
+    const mensagem = params.get("msg");
+
+    if (mensagem === "login_necessario") {
+        mostrarToast("Você precisa fazer login para Finalizar a compra.");
+    }
     let formulariologin = document.querySelector("#formulario-login")
     let email = formulariologin.querySelector("#email-login")
     let senha = formulariologin.querySelector("#senha")
@@ -138,6 +145,9 @@ window.onload = async function login(){
         }
 
         let logado = await setUsuarioLogado(usuarioCadastrado)
+        const params = new URLSearchParams(window.location.search);
+        const paginaRetorno = params.get("redirect");
+
         if (logado) {
             let carrinhoVisitante = getCarrinhoVisitante()
             if (carrinhoVisitante){
@@ -147,13 +157,13 @@ window.onload = async function login(){
                 });
             }
             setTimerLogin()
-            if(getCarrinhoVisitante()){
-                window.location.href = "login.html"
+            if(paginaRetorno){
+                window.location.href = paginaRetorno
             } else {
                 window.location.href = "index.html"
             }
         } else {
-            alert("Ocorreu um erro, tente novamente mais tarde")
+            mostrarToast("Ocorreu um erro, tente novamente mais tarde")
         }
     })
 
@@ -177,7 +187,7 @@ export function iniciarContagemLogado(fimTimer) {
                 clearInterval(intervaloTimer);
                 tempoLogado.style.visibility = "hidden";
                 if (getUsuarioLogado()){
-                    alert("Login expirou")
+                    mostrarToast("Login expirou")
                     window.location.href = "index.html"
                 }
                 deslogar()

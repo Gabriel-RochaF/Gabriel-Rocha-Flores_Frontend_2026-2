@@ -689,3 +689,67 @@ dialog::backdrop {
     max-height: 1em;
     top: 0.2em;
 }
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #333;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+}
+.toast.show { 
+    opacity: 1; 
+}
+
+#dialog-checkout{
+    border: 0 solid;
+    border-radius: 15px;
+}
+
+#dialog-checkout > div{
+    padding: 10px;
+}
+
+#dados-pix label{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-start;
+    margin: 5px;
+}
+#dados-boleto label{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-start;
+    margin: 5px;
+}
+#dados-cartao label{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-start;
+    margin: 5px;
+}
+#btn-finalizar {
+  width: 85%;
+  padding: 12px;
+  margin-top: 16px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+#btn-finalizar:hover {
+  background-color: #218838;
+}

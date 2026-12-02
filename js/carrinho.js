@@ -23,12 +23,26 @@ const cupomAceitos = [
             valor : 0,
             valorMinimo : 150.0,
             vencimento : Date.parse("2026-11-15T23:59:59")
+        },
+        {
+            codigo : "Z3R0FR3T3",
+            tipo : "frete_gratis",
+            valor : 0,
+            valorMinimo : 150.0,
+            vencimento : Date.parse("2026-12-31T23:59:59")
         }
     ]
 export function verificarCupom(cupom){
     let dadosCupom = cupomAceitos.find(c => c.codigo === cupom)
     if (dadosCupom){
         return dadosCupom        
+    }
+}
+export function verificarValidadeCupom(cupomVerificado){
+    if (Date.now() <= cupomVerificado.vencimento){
+        return true
+    } else {
+        return false
     }
 }
 export function aplicarCupom(valor, cupom){

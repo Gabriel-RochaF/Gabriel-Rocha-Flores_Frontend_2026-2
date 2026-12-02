@@ -1,5 +1,5 @@
 import { iniciarContagemLogado } from "./auth.js"
-import { criarAdministrador, criarCarrinho, criarCarrinhoVisitante, deletarConta, deslogar, getCarrinhoCliente, getTimerLogin, getUsuarioLogado, removeTimerLogin, resetarTempoLogin } from "./storage.js"
+import { criarAdministrador, criarCarrinho, criarCarrinhoVisitante, deletarConta, deslogar, getCarrinhoCliente, getTimerLogin, getToast, getUsuarioLogado, removeTimerLogin, removeToast, resetarTempoLogin, salvarToast } from "./storage.js"
 import { getValorTotal } from "./utils.js"
 
 export async function protecaoLogin(){
@@ -138,5 +138,28 @@ export function dialogoCheckout() {
                 dialogoCheckout.close()
             }
         })
+    }
+}
+
+export function mostrarToast(mensagem){
+    let duracao = 3000
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = mensagem;
+    document.body.appendChild(toast);
+    salvarToast(mensagem)
+    setTimeout(() => toast.classList.add('show'), 10);
+
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+      removeToast()
+    }, duracao);
+}
+
+export function mostrarToastPendente(){
+    let toastPendente = getToast()
+    if (toastPendente){
+        mostrarToast(toastPendente)
     }
 }
