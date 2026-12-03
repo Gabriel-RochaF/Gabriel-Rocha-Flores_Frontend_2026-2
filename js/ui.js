@@ -113,19 +113,19 @@ export function dialogoCheckout() {
     const TotalCheckout = document.querySelector("#total-checkout")
     produtosCheckout.innerHTML = ""
     let valorTotal = getValorTotal(getUsuarioLogado().id)
-    document.querySelector("#chave-pix").value = ""
-    document.querySelector("#nome-boleto").value = ""
-    document.querySelector("#cpf-boleto").value = ""
-    document.querySelector("#numero-cartao").value = ""
-    document.querySelector("#validade-cartao").value = ""
-    document.querySelector("#cvv-cartao").value = ""
-    document.querySelector("#cep").value = ""
-    document.querySelector("#frete").innerText = "Frete: insire um cep valido"
+    const camposCheckout = dialogoCheckout.querySelectorAll("#campos-checkout")
+    camposCheckout.forEach(element => {
+        element.value = ""
+    });
+    document.querySelector("#estado").value = ""
+    document.querySelector("#frete").innerText = "Frete: insira um cep valido"
     document.querySelector("#total-checkout-mais-frete").innerText = "Total:"
-    document.querySelector("#cupom").value = ""
+    
     document.querySelector("#cupom-valido").style.visibility = "hidden"
 
+    esconderSecoesCheckout()
     document.querySelector("#resumo-do-pedido").style.display = "block"
+
     getCarrinhoCliente(getUsuarioLogado().id).produtosCarrinho.forEach(produto => {
         let p = document.createElement("p")
         p.textContent = produto.quantidade + "x " + produto.nome + " : R$" + (produto.quantidade * produto.preco).toFixed(2)
@@ -164,4 +164,12 @@ export function mostrarToastPendente(){
     if (toastPendente){
         mostrarToast(toastPendente)
     }
+}
+
+
+export function esconderSecoesCheckout(){
+    const secoesCheckout = document.querySelectorAll(".secao-checkout")
+    secoesCheckout.forEach(element => {
+        element.style.display = "none"
+    });
 }

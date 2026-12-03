@@ -1,6 +1,6 @@
 import { calcularFrete, verificarCupom, verificarValidadeCupom } from "./carrinho.js"
 import { getCarrinhoCliente, getUsuarioLogado } from "./storage.js"
-import { dialogoCheckout } from "./ui.js"
+import { dialogoCheckout, esconderSecoesCheckout } from "./ui.js"
 import { getValorTotal, mascaraCartao, mascaraCEP, mascaraCPF, mascaraCVV, mascaraValidade, processarCartao, validarCPF, validarNome, validarPix } from "./utils.js"
 
 export function checkout(){
@@ -25,10 +25,47 @@ export function checkout(){
     let cupom = document.querySelector("#cupom")
     let cep = false;
     let frete
+    
+    const botaoAvancar1 = document.querySelector("#avancar-checkout-1")
+    botaoAvancar1.addEventListener('click', () => {
+        esconderSecoesCheckout()
+        document.querySelector("#endereco-entrega").style.display = "block"
+    })
+
+    
+    const botaoAvancar2 = document.querySelector("#avancar-checkout-2")
+    botaoAvancar2.addEventListener('click', () => {
+        esconderSecoesCheckout()
+        document.querySelector("#pagamento").style.display = "block"
+    })
+
+    const botaoAvancar3 = document.querySelector("#avancar-checkout-3")
+    botaoAvancar3.addEventListener('click', () => {
+        esconderSecoesCheckout()
+        document.querySelector("#confimacao").style.display = "block"
+    })
+
+    const botaoRetornar1 = document.querySelector("#retornar-checkout-1")
+    botaoRetornar1.addEventListener('click', () => {
+        esconderSecoesCheckout()
+        document.querySelector("#resumo-do-pedido").style.display = "block"
+    })
+    const botaoRetornar2 = document.querySelector("#retornar-checkout-2")
+    botaoRetornar2.addEventListener('click', () => {
+        esconderSecoesCheckout()
+        document.querySelector("#endereco-entrega").style.display = "block"
+    })
+
+    const botaoRetornar3 = document.querySelector("#retornar-checkout-3")
+    botaoRetornar3.addEventListener('click', () => {
+        esconderSecoesCheckout()
+        document.querySelector("#pagamento").style.display = "block"
+    })
+
     cupom.addEventListener('keydown', (event) => {
         if (event.key === "Enter") {
             if (!cep){
-                campoCep.setCustomValidity("Insire um cep primeiro");
+                campoCep.setCustomValidity("Insira um cep primeiro");
                 campoCep.reportValidity();
                 return;
             } else {
@@ -78,7 +115,7 @@ export function checkout(){
             cep = true
             frete = cepValido
         } else {
-            valorFrete.innerText = "Frete: insire um cep valido"
+            valorFrete.innerText = "Frete: insira um cep valido"
             frete = null
             document.querySelector("#total-checkout-mais-frete").innerText = "Total:"
             cep = false
@@ -102,7 +139,7 @@ export function checkout(){
         }
 
         if (frete.freteGratis){
-            valorFrete.innerText = "Frete: GRATIS"
+            valorFrete.innerHTML = "Frete: GRATIS <br>(compra acima de R$200,00)"
         }
         
         if(frete !== null){
@@ -150,19 +187,19 @@ export function checkout(){
     opcoesPagamento.forEach((opcao) => {
     opcao.addEventListener('change', () => {
         if (opcao.value === "cartao" && opcao.checked) {
-        camposDadosCartao.style.display = ""
+        camposDadosCartao.style.display = "block"
         } else {
         camposDadosCartao.style.display = "none"
         }
 
         if (opcao.value === "pix" && opcao.checked) {
-        camposDadosPix.style.display = ""
+        camposDadosPix.style.display = "block"
         } else {
         camposDadosPix.style.display = "none"
         }
 
         if (opcao.value === "boleto" && opcao.checked) {
-        camposDadosBoleto.style.display = ""
+        camposDadosBoleto.style.display = "block"
         } else {
         camposDadosBoleto.style.display = "none"
         }

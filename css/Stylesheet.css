@@ -709,10 +709,11 @@ dialog::backdrop {
 #dialog-checkout{
     border: 0 solid;
     border-radius: 15px;
-    min-height: 50%;
-    min-width: 15%;
 }
 #dialog-checkout > div{
+    display: flex;
+    flex-direction: column;
+    min-height: 25em;
     padding: 10px;
 }
 
@@ -779,4 +780,15 @@ dialog::backdrop {
     display: none;
 }
 
+#endereco-entrega {
+    display: flex;
+    flex-direction: column;
+    max-width: 16em;
+}
 
+#endereco-entrega label {
+    display: flex;
+    flex-direction: column;
+    max-width: 450px;
+    margin-bottom: 1em;
+}
