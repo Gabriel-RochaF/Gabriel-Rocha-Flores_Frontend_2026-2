@@ -124,6 +124,8 @@ export function dialogoCheckout() {
     document.querySelector("#total-checkout-mais-frete").innerText = "Total:"
     document.querySelector("#cupom").value = ""
     document.querySelector("#cupom-valido").style.visibility = "hidden"
+
+    document.querySelector("#resumo-do-pedido").style.display = "block"
     getCarrinhoCliente(getUsuarioLogado().id).produtosCarrinho.forEach(produto => {
         let p = document.createElement("p")
         p.textContent = produto.quantidade + "x " + produto.nome + " : R$" + (produto.quantidade * produto.preco).toFixed(2)

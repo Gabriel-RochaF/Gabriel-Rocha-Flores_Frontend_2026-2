@@ -142,7 +142,7 @@ export function atualizarCarrinhoVisual(){
         }
 }
 
-export function calcularFrete(cep) {
+export function calcularFrete(cep, valorCompra) {
   const cepLimpo = String(cep).replace(/\D/g, '');
 
   if (cepLimpo.length !== 8) {
@@ -164,10 +164,17 @@ export function calcularFrete(cep) {
     valorFrete = 35.00;
   }
 
+  const VALOR_MINIMO_GRATIS = 200.00;
+
+  if (valorCompra >= VALOR_MINIMO_GRATIS) {
+    valorFrete = 0;
+  }
+
   return {
     erro: false,
     cep: cepLimpo,
     regiao: regiao,
-    frete: valorFrete
+    valor: valorFrete,
+    freteGratis: valorFrete === 0
   };
 }

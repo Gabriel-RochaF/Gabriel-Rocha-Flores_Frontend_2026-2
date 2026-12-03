@@ -37,6 +37,11 @@ export function checkout(){
                     if (verificarValidadeCupom(cupomVerificado)){
                         if (getValorTotal(getUsuarioLogado().id) >= cupomVerificado.valorMinimo) {
                             document.querySelector("#cupom-valido").style.visibility = "visible"
+                            if (cupomVerificado.tipo === "frete_gratis" && frete.freteGratis) {
+                                cupom.setCustomValidity("Cupom de frete gratis não pode ser aplicado quando o frete ja é gratis");
+                                cupom.reportValidity();
+                                document.querySelector("#cupom-valido").style.visibility = "hidden"
+                            }
                             atualizarTotal(cupomVerificado)
                         } else {
                             cupom.setCustomValidity("Valor total dos Produtos não atinge o minimo do cupom : R$" + verificarCupom(cupom.value).valorMinimo.toFixed(2));
@@ -61,13 +66,17 @@ export function checkout(){
     
     campoCep.addEventListener('input', () =>{
         campoCep.value = mascaraCEP(campoCep.value)
-        const cepValido = calcularFrete(campoCep.value)
-        frete = cepValido.frete
+        const cepValido = calcularFrete(campoCep.value,getValorTotal(getUsuarioLogado().id))
+        frete = cepValido
         if (!cepValido.erro){
-            valorFrete.innerText = "Frete: R$" + frete.toFixed(2)
+            if(cepValido.freteGratis === true){
+                valorFrete.innerText = "Frete: GRATIS"
+            } else {
+                valorFrete.innerText = "Frete: R$" + frete.valor.toFixed(2)
+            }
             atualizarTotal()
             cep = true
-            frete = cepValido.frete
+            frete = cepValido
         } else {
             valorFrete.innerText = "Frete: insire um cep valido"
             frete = null
@@ -80,20 +89,24 @@ export function checkout(){
         let valor
         
         valor = getValorTotal(getUsuarioLogado().id)
-        frete = calcularFrete(campoCep.value).frete
-        valorFrete.innerText = "Frete: R$" + frete.toFixed(2)
+        frete = calcularFrete(campoCep.value,getValorTotal(getUsuarioLogado().id))
+        valorFrete.innerText = "Frete: R$" + frete.valor.toFixed(2)
         if(cupomAceito){
             if (cupomAceito.tipo === "frete_gratis"){
-                frete = 0.0
+                frete.valor = 0.0
                 valorFrete.innerText = "Frete: GRATIS"
             }else{
                 valor = getValorTotal(getUsuarioLogado().id,cupomAceito.codigo)
                 
             }
         }
+
+        if (frete.freteGratis){
+            valorFrete.innerText = "Frete: GRATIS"
+        }
         
         if(frete !== null){
-            valor = valor + frete
+            valor = valor + frete.valor
             valorTotalComFrete.innerText = "Total: R$" + valor.toFixed(2)
         } else {
             valorTotalComFrete.innerText = "Total: "
