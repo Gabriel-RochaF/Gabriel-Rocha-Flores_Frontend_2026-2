@@ -763,8 +763,8 @@ dialog::backdrop {
 .botao-navegacao {
     margin-top: 1em;
     margin-bottom: 1em;
-    padding: 5px;
-    border-radius: 3px;
+    padding: 8px;
+    border-radius: 13px;
 }
 
 #resumo-do-pedido{
@@ -791,4 +791,11 @@ dialog::backdrop {
     flex-direction: column;
     max-width: 450px;
     margin-bottom: 1em;
+}
+
+#fechar-checkout{
+    font-size: large;
+    align-self: flex-end;
+    margin: 0;
+    border-radius: 10px;
 }

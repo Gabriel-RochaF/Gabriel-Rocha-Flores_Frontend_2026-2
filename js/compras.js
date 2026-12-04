@@ -1,7 +1,7 @@
 import { calcularFrete, verificarCupom, verificarValidadeCupom } from "./carrinho.js"
 import { getCarrinhoCliente, getUsuarioLogado } from "./storage.js"
 import { dialogoCheckout, esconderSecoesCheckout } from "./ui.js"
-import { getValorTotal, mascaraCartao, mascaraCEP, mascaraCPF, mascaraCVV, mascaraValidade, processarCartao, validarCPF, validarNome, validarPix } from "./utils.js"
+import { formatarMoeda, getValorTotal, mascaraCartao, mascaraCEP, mascaraCPF, mascaraCVV, mascaraValidade, obterUltimos4Digitos, processarCartao, validarCEP, validarCPF, validarNome, validarPix } from "./utils.js"
 
 export function checkout(){
     const botaoConfirma = document.querySelector("#confirmar-compra")
@@ -32,15 +32,162 @@ export function checkout(){
         document.querySelector("#endereco-entrega").style.display = "block"
     })
 
-    
+    const campoRua = document.querySelector("#rua")
+    const campoNumero = document.querySelector("#numero")
+    const campoBairro = document.querySelector("#bairro")
+    const campoCidade = document.querySelector("#cidade")
+    const seletorEstado = document.querySelector("#estado")
+
     const botaoAvancar2 = document.querySelector("#avancar-checkout-2")
     botaoAvancar2.addEventListener('click', () => {
+        if (!validarCEP(campoCep.value)){
+            campoCep.setCustomValidity("Cep invalido");
+            campoCep.reportValidity();
+            return
+        }
+        if (campoRua.value.length < 3){
+            campoRua.setCustomValidity("Rua deve ter no minimo 3 caracteres");
+            campoRua.reportValidity();
+            return
+        }
+        if (campoNumero.value.length < 1){
+            campoNumero.setCustomValidity("Prencha o campo");
+            campoNumero.reportValidity();
+            return
+        }
+        if (campoBairro.value.length < 3){
+            campoBairro.setCustomValidity("Bairro deve ter no minimo 3 caracteres");
+            campoBairro.reportValidity();
+            return
+        }
+        if (campoCidade.value.length < 2){
+            campoCidade.setCustomValidity("Cidade deve ter no minimo 2 caracteres");
+            campoCidade.reportValidity();
+            return
+        }
+        if (seletorEstado.value === ""){
+            seletorEstado.setCustomValidity("Selecione um estado");
+            seletorEstado.reportValidity();
+            return
+        }
+
         esconderSecoesCheckout()
         document.querySelector("#pagamento").style.display = "block"
     })
 
     const botaoAvancar3 = document.querySelector("#avancar-checkout-3")
     botaoAvancar3.addEventListener('click', () => {
+        let opcaoPagamento = document.querySelector('input[name="pagamento"]:checked')?.value
+        switch (opcaoPagamento) {
+            case "pix":
+                let chavepix = document.querySelector("#chave-pix")
+                if (!validarPix(chavepix.value)){
+                    chavepix.setCustomValidity("Chave pix invalida");
+                    chavepix.reportValidity();
+                    return;
+                }
+                break;
+            case "cartao":
+                let cartaoprocessado = processarCartao(campoCartao.value, campoValidadeCartao.value,campoCVVCartao.value)
+                if (!cartaoprocessado.valido){
+                    switch (cartaoprocessado.erro) {
+                        case "Número de cartão inválido.":
+                            campoCartao.setCustomValidity(cartaoprocessado.erro);
+                            campoCartao.reportValidity();
+                            return   
+                        case "Cartão vencido ou data inválida.":
+                            campoValidadeCartao.setCustomValidity(cartaoprocessado.erro);
+                            campoValidadeCartao.reportValidity();
+                            return 
+                        case "CVV inválido.":
+                            campoCVVCartao.setCustomValidity(cartaoprocessado.erro);
+                            campoCVVCartao.reportValidity();
+                            return                       
+                        default:
+                            break;
+                    }
+                }
+                break;
+            case "boleto":
+                let nomeBoleto = document.querySelector("#nome-boleto")
+                let nomeinvalido = validarNome(nomeBoleto)
+                if (nomeinvalido){
+                    nomeBoleto.setCustomValidity(nomeinvalido);
+                    nomeBoleto.reportValidity();
+                    nomeinvalido = ""
+                    return;
+                }
+                let cpfBoleto = document.querySelector("#cpf-boleto")
+                if (!validarCPF(cpfBoleto.value)){
+                    cpfBoleto.setCustomValidity("CPF invalido");
+                    cpfBoleto.reportValidity();
+                    return;
+                }
+                break;
+            default:
+                break;
+        }
+        const listaItensConfirmacao = document.querySelector("#lista-itens-confirmacao")
+        listaItensConfirmacao.innerHTML = ""
+        getCarrinhoCliente(getUsuarioLogado().id).produtosCarrinho.forEach(produto => {
+            let li = document.createElement("li")
+            li.textContent = produto.quantidade + "x " + produto.nome + " : " + formatarMoeda(produto.quantidade * produto.preco)
+            listaItensConfirmacao.appendChild(li)
+        });
+        const enderecoConfirmacao = document.querySelector("#endereco-confirmacao")
+        const campoComplemento = document.querySelector("#complemento")
+        if(campoComplemento.value){
+            enderecoConfirmacao.innerText = campoRua.value + ", " + campoNumero.value + " - " + campoComplemento.value + ", " + campoCidade.value + " - " + seletorEstado.value
+        } else {
+            enderecoConfirmacao.innerText = campoRua.value + ", " + campoNumero.value + ", " + campoCidade.value + " - " + seletorEstado.value
+        }
+        const pagamentoConfimacao = document.querySelector("#pagamento-confirmacao")
+        let opcaoPagamentoSelecionada = document.querySelector('input[name="pagamento"]:checked')?.value
+        switch (opcaoPagamentoSelecionada) {
+            case "pix":
+                pagamentoConfimacao.innerText = "Pix - " + document.querySelector("#chave-pix").value
+                break;
+            case "cartao":
+                pagamentoConfimacao.innerHTML = "Cartão de Credito - &bull;&bull;&bull;&bull;" + obterUltimos4Digitos(campoCartao.value)
+                break;
+            case "boleto":
+                pagamentoConfimacao.innerText = "Boleto - " + document.querySelector("#nome-boleto").value + ", " + document.querySelector("#cpf-boleto").value
+                break;
+            default:
+                break;
+        }
+        const subtotal = document.querySelector("#subtotal-confirmacao")
+        let valorTotalConfirmacao = 0;
+        let valorSubtotal = getValorTotal(getUsuarioLogado().id)
+        valorTotalConfirmacao += valorSubtotal
+        console.log(valorTotalConfirmacao)
+        subtotal.innerText = formatarMoeda(valorSubtotal)
+        const frete = document.querySelector("#frete-confirmacao")
+        let valorFreteConfirmacao = calcularFrete(campoCep.value,valorSubtotal)
+        
+        const descontoCupom = document.querySelector("#desconto-confirmacao")
+        if (cupomAplicado){
+            if (cupomAplicado.tipo === "frete_gratis"){
+                descontoCupom.innerText = "Frete Gratis"
+                valorFreteConfirmacao.valor = 0
+                valorFreteConfirmacao.freteGratis = true
+            }else {
+                descontoCupom.innerText = formatarMoeda(cupomAplicado.valor)
+                valorTotalConfirmacao -= cupomAplicado.valor
+                console.log(valorTotalConfirmacao)
+            }
+        }
+
+        if (valorFreteConfirmacao.freteGratis){
+            frete.innerText = "Gratis"
+        } else {
+            frete.innerText = formatarMoeda(calcularFrete(campoCep.value,valorSubtotal).valor)
+        }
+        valorTotalConfirmacao += valorFreteConfirmacao.valor
+        console.log(valorTotalConfirmacao)
+
+        const totalFinalConfirmacao = document.querySelector("#total-final-confirmacao")
+        totalFinalConfirmacao.innerText = formatarMoeda(valorTotalConfirmacao)
         esconderSecoesCheckout()
         document.querySelector("#confimacao").style.display = "block"
     })
@@ -61,7 +208,7 @@ export function checkout(){
         esconderSecoesCheckout()
         document.querySelector("#pagamento").style.display = "block"
     })
-
+    let cupomAplicado
     cupom.addEventListener('keydown', (event) => {
         if (event.key === "Enter") {
             if (!cep){
@@ -74,14 +221,16 @@ export function checkout(){
                     if (verificarValidadeCupom(cupomVerificado)){
                         if (getValorTotal(getUsuarioLogado().id) >= cupomVerificado.valorMinimo) {
                             document.querySelector("#cupom-valido").style.visibility = "visible"
+                            cupomAplicado = cupomVerificado
                             if (cupomVerificado.tipo === "frete_gratis" && frete.freteGratis) {
                                 cupom.setCustomValidity("Cupom de frete gratis não pode ser aplicado quando o frete ja é gratis");
                                 cupom.reportValidity();
+                                cupomAplicado = cupomVerificado
                                 document.querySelector("#cupom-valido").style.visibility = "hidden"
                             }
                             atualizarTotal(cupomVerificado)
                         } else {
-                            cupom.setCustomValidity("Valor total dos Produtos não atinge o minimo do cupom : R$" + verificarCupom(cupom.value).valorMinimo.toFixed(2));
+                            cupom.setCustomValidity("Valor total dos Produtos não atinge o minimo do cupom : " + formatarMoeda(verificarCupom(cupom.value).valorMinimo));
                             cupom.reportValidity();
                         }
                     } else {
@@ -98,6 +247,7 @@ export function checkout(){
     });
     cupom.addEventListener('input', (event) => {
         atualizarTotal()
+        cupomAplicado = undefined
         document.querySelector("#cupom-valido").style.visibility = "hidden"
     });
     
@@ -109,7 +259,7 @@ export function checkout(){
             if(cepValido.freteGratis === true){
                 valorFrete.innerText = "Frete: GRATIS"
             } else {
-                valorFrete.innerText = "Frete: R$" + frete.valor.toFixed(2)
+                valorFrete.innerText = "Frete: " + formatarMoeda(frete.valor)
             }
             atualizarTotal()
             cep = true
@@ -127,7 +277,7 @@ export function checkout(){
         
         valor = getValorTotal(getUsuarioLogado().id)
         frete = calcularFrete(campoCep.value,getValorTotal(getUsuarioLogado().id))
-        valorFrete.innerText = "Frete: R$" + frete.valor.toFixed(2)
+        valorFrete.innerText = "Frete: " + formatarMoeda(frete.valor)
         if(cupomAceito){
             if (cupomAceito.tipo === "frete_gratis"){
                 frete.valor = 0.0
@@ -144,7 +294,7 @@ export function checkout(){
         
         if(frete !== null){
             valor = valor + frete.valor
-            valorTotalComFrete.innerText = "Total: R$" + valor.toFixed(2)
+            valorTotalComFrete.innerText = "Total: " + formatarMoeda(valor)
         } else {
             valorTotalComFrete.innerText = "Total: "
         }
@@ -208,65 +358,7 @@ export function checkout(){
     
     const botaoFinalizar = document.querySelector("#btn-finalizar")
     botaoFinalizar.addEventListener('click', event => {
-        event.preventDefault()
-        let opcaoPagamento = document.querySelector('input[name="pagamento"]:checked')?.value
-        console.log(opcaoPagamento)
-        cepValido = calcularFrete(campoCep.value)
-        if (!cepValido.valido){
-            campoCep.setCustomValidity("Chave pix invalida");
-            campoCep.reportValidity();
-            return;
-        }
-        switch (opcaoPagamento) {
-            case "pix":
-                let chavepix = document.querySelector("#chave-pix")
-                if (!validarPix(chavepix.value)){
-                    chavepix.setCustomValidity("Chave pix invalida");
-                    chavepix.reportValidity();
-                    return;
-                }
-                break;
-            case "cartao":
-                let cartaoprocessado = processarCartao(campoCartao.value, campoValidadeCartao.value,campoCVVCartao.value)
-                if (!cartaoprocessado.valido){
-                    switch (cartaoprocessado.erro) {
-                        case "Número de cartão inválido.":
-                            campoCartao.setCustomValidity(cartaoprocessado.erro);
-                            campoCartao.reportValidity();
-                            return   
-                        case "Cartão vencido ou data inválida.":
-                            campoValidadeCartao.setCustomValidity(cartaoprocessado.erro);
-                            campoValidadeCartao.reportValidity();
-                            return 
-                        case "CVV inválido.":
-                            campoCVVCartao.setCustomValidity(cartaoprocessado.erro);
-                            campoCVVCartao.reportValidity();
-                            return                       
-                        default:
-                            break;
-                    }
-                }
-                break;
-            case "boleto":
-                let nomeBoleto = document.querySelector("#nome-boleto")
-                let nomeinvalido = validarNome(nomeBoleto)
-                if (nomeinvalido){
-                    nomeBoleto.setCustomValidity(nomeinvalido);
-                    nomeBoleto.reportValidity();
-                    nomeinvalido = ""
-                    return;
-                }
-                let cpfBoleto = document.querySelector("#cpf-boleto")
-                if (!validarCPF(cpfBoleto.value)){
-                    cpfBoleto.setCustomValidity("CPF invalido");
-                    cpfBoleto.reportValidity();
-                    return;
-                }
-                break;
-            default:
-                break;
-        }
-        
+        event.preventDefault()                
     })
 }
 

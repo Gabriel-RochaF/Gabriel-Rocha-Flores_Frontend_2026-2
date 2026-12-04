@@ -116,7 +116,7 @@ function validarCVV(cvv) {
   return /^\d{3,4}$/.test(String(cvv).trim());
 }
 
-function obterUltimos4Digitos(numero) {
+export function obterUltimos4Digitos(numero) {
   const limpo = String(numero).replace(/\D/g, '');
   if (limpo.length < 4) return null;
   
@@ -216,5 +216,23 @@ export function getValorTotal(idCliente, cupom) {
   return valorTotal;
 }
 
+export function formatarMoeda(valor){
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(valor);
+}
+
+export function formatarData(data){
+  return new Intl.DateTimeFormat('pt-BR',{
+    dateStyle:"short",
+    timeStyle:"short"
+  }).format(data)
+}
+
+export function validarCEP(cep) {
+  const cepLimpo = String(cep).replace(/\D/g, "");
+  return /^\d{8}$/.test(cepLimpo);
+}
 
                 

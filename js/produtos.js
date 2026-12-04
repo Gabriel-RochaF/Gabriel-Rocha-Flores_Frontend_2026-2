@@ -3,6 +3,7 @@ import { atualizarCarrinhoVisual } from "./carrinho.js";
 import { checkout } from "./compras.js";
 import { criarCarrinho, criarCarrinhoVisitante, diminuirProdutoCarrinho, diminuirProdutoCarrinhoVisitante, getCarrinhoCliente, getCarrinhoVisitante, getProdutos, getTimerLogin, getUsuarioLogado, removerProdutoCarrinho, removerProdutoCarrinhoVisitante, resetarTempoLogin, setUsuarioLogado } from "./storage.js";
 import { detalhesProdutos, mostrarToastPendente, protecaoLogin } from "./ui.js";
+import { formatarMoeda } from "./utils.js";
 
 
 window.onload = async function(){
@@ -28,7 +29,7 @@ window.onload = async function(){
         p.innerHTML = element.descricao;
 
         let h4 = copia.querySelector('h4');
-        h4.insertAdjacentHTML('afterbegin', "R$ " + produto.preco.toFixed(2));
+        h4.insertAdjacentHTML('afterbegin', formatarMoeda(produto.preco));
 
         let botaoCarrinho = h4.querySelector('button');
         botaoCarrinho.value = produto.id;
@@ -87,7 +88,7 @@ window.onload = async function(){
     if (sliderMinimo) {
         sliderMinimo.addEventListener('input', (event) =>{
             let valor = Number(event.target.value)
-            minimoExibido.textContent = valor.toFixed(2);
+            minimoExibido.textContent = formatarMoeda(valor);
         })
     }
     const sliderMaximo = document.querySelector("#maximo");
@@ -95,7 +96,7 @@ window.onload = async function(){
     if (sliderMaximo) {
         sliderMaximo.addEventListener('input', (event) =>{
             let valor = Number(event.target.value)
-            maximoExibido.textContent = valor.toFixed(2);
+            maximoExibido.textContent = formatarMoeda(valor);
         })
     }
     if (filtros) {

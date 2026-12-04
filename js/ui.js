@@ -1,6 +1,6 @@
 import { iniciarContagemLogado } from "./auth.js"
 import { criarAdministrador, criarCarrinho, criarCarrinhoVisitante, deletarConta, deslogar, getCarrinhoCliente, getTimerLogin, getToast, getUsuarioLogado, removeTimerLogin, removeToast, resetarTempoLogin, salvarToast } from "./storage.js"
-import { getValorTotal } from "./utils.js"
+import { formatarMoeda, getValorTotal } from "./utils.js"
 
 export async function protecaoLogin(){
     await criarAdministrador()
@@ -86,7 +86,7 @@ export function detalhesProdutos(produto, elemento){
         dialogoCategoriaProduto.innerText = "Categoria: "+ produto.categoria
         dialogoDescricaoProduto.innerText = produto.descricao
         dialogoEstoque.innerText = "Estoque: " + produto.estoque
-        dialogoprecoProduto.innerText =  "R$ " + produto.preco.toFixed(2);
+        dialogoprecoProduto.innerText = formatarMoeda(produto.preco);
         dialogoAdicionarProduto.onclick = () =>{
             let usuarioLogado = getUsuarioLogado()
             if(usuarioLogado){
@@ -113,7 +113,7 @@ export function dialogoCheckout() {
     const TotalCheckout = document.querySelector("#total-checkout")
     produtosCheckout.innerHTML = ""
     let valorTotal = getValorTotal(getUsuarioLogado().id)
-    const camposCheckout = dialogoCheckout.querySelectorAll("#campos-checkout")
+    const camposCheckout = dialogoCheckout.querySelectorAll(".campos-checkout")
     camposCheckout.forEach(element => {
         element.value = ""
     });
@@ -127,18 +127,17 @@ export function dialogoCheckout() {
     document.querySelector("#resumo-do-pedido").style.display = "block"
 
     getCarrinhoCliente(getUsuarioLogado().id).produtosCarrinho.forEach(produto => {
-        let p = document.createElement("p")
-        p.textContent = produto.quantidade + "x " + produto.nome + " : R$" + (produto.quantidade * produto.preco).toFixed(2)
-        produtosCheckout.appendChild(p)
+        let li = document.createElement("li")
+        li.textContent = produto.quantidade + "x " + produto.nome + " : " + formatarMoeda(produto.quantidade * produto.preco)
+        produtosCheckout.appendChild(li)
     });
-    TotalCheckout.innerText = "Total Produtos: R$" + valorTotal.toFixed(2)
+    TotalCheckout.innerText = "Total Produtos: " + formatarMoeda(valorTotal)
     dialogoCheckout.showModal()
 
-    if (dialogoCheckout){
-        dialogoCheckout.addEventListener('click', (evento)=>{
-            if (evento.target === dialogoCheckout){
-                dialogoCheckout.close()
-            }
+    const botaoFechar = document.querySelector("#fechar-checkout")
+    if (botaoFechar){
+        botaoFechar.addEventListener('click', (evento)=>{
+            dialogoCheckout.close()
         })
     }
 }

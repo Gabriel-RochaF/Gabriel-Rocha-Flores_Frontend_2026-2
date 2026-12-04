@@ -1,6 +1,6 @@
 import { criarCarrinho, criarCarrinhoVisitante, diminuirProdutoCarrinho, diminuirProdutoCarrinhoVisitante, getCarrinhoCliente, getCarrinhoVisitante, getUsuarioLogado, removerProdutoCarrinho, removerProdutoCarrinhoVisitante } from "./storage.js";
 import { detalhesProdutos } from "./ui.js";
-import { getValorTotal } from "./utils.js";
+import { formatarMoeda, getValorTotal } from "./utils.js";
 
 const cupomAceitos = [
         {
@@ -93,7 +93,7 @@ export function atualizarCarrinhoVisual(){
                     img.src = produto.imagem;
                     img.alt = produto.nome;
                     let h4 = copiaTemplateCarrinho.querySelector('h4');
-                    h4.innerText = "Preço unitario: R$ " + produto.preco.toFixed(2);
+                    h4.innerText = "Preço unitario: " + formatarMoeda(produto.preco);
                     let input = copiaTemplateCarrinho.querySelector('input');
                     input.id = "quantidade-"+ produto.nome.replaceAll(" ", "-").toLocaleLowerCase()
                     input.value = produto.quantidade;
@@ -102,7 +102,7 @@ export function atualizarCarrinhoVisual(){
                     let botaoAumentar = copiaTemplateCarrinho.querySelector(".adicionar-um")
                     let botaoDiminuir = copiaTemplateCarrinho.querySelector(".remover-um")
                     let label = copiaTemplateCarrinho.querySelector('label')
-                    label.insertAdjacentHTML('afterend', " R$" + (produto.quantidade * produto.preco).toFixed(2));
+                    label.insertAdjacentHTML('afterend', formatarMoeda(produto.quantidade * produto.preco));
                     if (usuarioLogado){
                         botaoRemover.addEventListener('click', event =>{
                             removerProdutoCarrinho(produto.id)
@@ -135,7 +135,7 @@ export function atualizarCarrinhoVisual(){
 
                     areaProdutosCarrinho.appendChild(copiaTemplateCarrinho);
                 });       
-                total.innerText = "Total: R$" + valorTotal.toFixed(2)    
+                total.innerText = "Total: " + formatarMoeda(valorTotal)
             } else {
                 document.querySelector("#carrinho").style.display = "none"
             }
