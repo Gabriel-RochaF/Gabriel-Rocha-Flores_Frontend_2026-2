@@ -182,17 +182,17 @@
                     </div>
                 </div>
             </dialog>
-            <section id="mensagem-compra">
+            <dialog id="mensagem-compra">
                 <h2>Compra Finalizada!</h2>
-                <p>Numero do pedido: CP001</p>
-                <hr>
-                <p>1x Arroz Tio João 5 kg : R$ 21,39</p>
-                <p>2x Feijão Carioca 1 kg : R$ 27,58</p>
-                <p>3x Batata Inglesa 1 kg : R$10,47</p>
-                <h3>Total: R$59,44</h3>
-                <hr>
-                <button id="ok">ok</button>
-            </section>
+                <div id="img-compra-finalizada">
+                    <img src="imagens/icones/marca-de-verificacao.png" alt="Marca de verifição">
+                </div>
+                <p>Numero do pedido: <span id="numero-do-pedido-finalizado"></span></p>
+                <h3>Total: <span id="total-pedido-finalizado"></span></h3>
+                <div id="area-botao-ok-compra-finalizada">
+                    <button id="ok-compra-finalizada">OK</button>
+                </div>
+            </dialog>
             <section id="carrinho">
                 <h2>Carrinho <img src="imagens/icones/carrinhodecompras.png" alt="carrinho de compras"></h2>
                 <h3 id="total">Total: </h3>  

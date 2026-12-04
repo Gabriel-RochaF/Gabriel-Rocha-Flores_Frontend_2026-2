@@ -1,6 +1,7 @@
 import { produtos } from "../data/produtos.js";
 import { criptografarSenha } from "./auth.js";
 import { atualizarCarrinhoVisual } from "./carrinho.js";
+import { formatarData, getValorTotal } from "./utils.js";
 
 export async function salvarDadosCliente(dados){
     try{
@@ -412,4 +413,49 @@ export function getToast(){
 }
 export function removeToast(){
     localStorage.removeItem("toastPendente")
+}
+
+export function registrarCompra(descontoCupom,valorFrete, formaDePagamento){
+    let compras = JSON.parse(localStorage.getItem("compras")) || []
+    let produtosComprados = getCarrinhoCliente(getUsuarioLogado().id).produtosCarrinho
+    let informacoesProdutos = []
+    let subtotal = getValorTotal(getUsuarioLogado().id)
+    let desconto = descontoCupom || 0
+    let frete = valorFrete
+    let produtosNoSistema = getProdutos()
+    produtosComprados.forEach(produtoComprado => {
+        produtosNoSistema.forEach(produto => {
+            if(produto.id === produtoComprado.id){
+                produto.estoque -= produtoComprado.quantidade
+            }
+        });
+        const p = {
+            idproduto : produtoComprado.id,
+            nomeProduto : produtoComprado.nome,
+            precoUnitario : produtoComprado.preco,
+            quantidade : produtoComprado.quantidade
+        }
+        removerProdutoCarrinho(produtoComprado.id)
+        informacoesProdutos.push(p)
+    });
+    let idCompra = "CP" + String(compras.length + 1).padStart(3,"0")
+    const compraDoCliente = {
+        idCompra : idCompra,
+        cliente : {
+            idCliente : getUsuarioLogado().id,
+            nome : getUsuarioLogado().nome,
+            email : getUsuarioLogado().email
+        },
+        itens : informacoesProdutos,
+        subtotal : subtotal,
+        desconto : desconto,
+        frete : frete,
+        valorTotal : subtotal + frete - desconto,
+        formaDePagamento : formaDePagamento,
+        data : formatarData(Date.now())
+    }
+    compras.push(compraDoCliente)
+    localStorage.setItem("compras",JSON.stringify(compras))
+    definirProdutos(produtosNoSistema)
+    return idCompra
 }

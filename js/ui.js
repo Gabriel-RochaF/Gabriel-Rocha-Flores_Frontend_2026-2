@@ -172,3 +172,22 @@ export function esconderSecoesCheckout(){
         element.style.display = "none"
     });
 }
+
+export function fecharDialogCheckout(){
+    const dialogoCheckout = document.querySelector("#dialog-checkout")
+    dialogoCheckout.close()
+}
+
+export function mostrarDialogCompraRealisada(numeroPedido,total){
+    const dialogoCompraRealizada = document.querySelector("#mensagem-compra")
+    dialogoCompraRealizada.showModal()
+    const numeroDoPedido = document.querySelector("#numero-do-pedido-finalizado")
+    numeroDoPedido.innerText = numeroPedido
+    const totalPedido = document.querySelector("#total-pedido-finalizado")
+    totalPedido.innerText = total
+    const botaoOk = document.querySelector("#ok-compra-finalizada")
+    botaoOk.addEventListener('click',() => {
+        dialogoCompraRealizada.close()
+    })
+
+}

@@ -1,6 +1,6 @@
 import { calcularFrete, verificarCupom, verificarValidadeCupom } from "./carrinho.js"
-import { getCarrinhoCliente, getUsuarioLogado } from "./storage.js"
-import { dialogoCheckout, esconderSecoesCheckout } from "./ui.js"
+import { getCarrinhoCliente, getUsuarioLogado, registrarCompra } from "./storage.js"
+import { dialogoCheckout, esconderSecoesCheckout, fecharDialogCheckout, mostrarDialogCompraRealisada } from "./ui.js"
 import { formatarMoeda, getValorTotal, mascaraCartao, mascaraCEP, mascaraCPF, mascaraCVV, mascaraValidade, obterUltimos4Digitos, processarCartao, validarCEP, validarCPF, validarNome, validarPix } from "./utils.js"
 
 export function checkout(){
@@ -8,6 +8,7 @@ export function checkout(){
     if (!botaoConfirma){
         return
     }
+    let valorTotalConfirmacao
     botaoConfirma.addEventListener('click', () =>{
         if(!getUsuarioLogado()){
             window.location.href = "login.html?redirect=loja.html&msg=login_necessario";
@@ -75,6 +76,8 @@ export function checkout(){
         document.querySelector("#pagamento").style.display = "block"
     })
 
+    let precoFreteFinal 
+    let descontoCupomFinal
     const botaoAvancar3 = document.querySelector("#avancar-checkout-3")
     botaoAvancar3.addEventListener('click', () => {
         let opcaoPagamento = document.querySelector('input[name="pagamento"]:checked')?.value
@@ -157,7 +160,7 @@ export function checkout(){
                 break;
         }
         const subtotal = document.querySelector("#subtotal-confirmacao")
-        let valorTotalConfirmacao = 0;
+        valorTotalConfirmacao = 0;
         let valorSubtotal = getValorTotal(getUsuarioLogado().id)
         valorTotalConfirmacao += valorSubtotal
         console.log(valorTotalConfirmacao)
@@ -174,14 +177,15 @@ export function checkout(){
             }else {
                 descontoCupom.innerText = formatarMoeda(cupomAplicado.valor)
                 valorTotalConfirmacao -= cupomAplicado.valor
+                descontoCupomFinal = cupomAplicado.valor
                 console.log(valorTotalConfirmacao)
             }
         }
-
+        precoFreteFinal = valorFreteConfirmacao.valor
         if (valorFreteConfirmacao.freteGratis){
             frete.innerText = "Gratis"
         } else {
-            frete.innerText = formatarMoeda(calcularFrete(campoCep.value,valorSubtotal).valor)
+            frete.innerText = formatarMoeda(valorFreteConfirmacao.valor)
         }
         valorTotalConfirmacao += valorFreteConfirmacao.valor
         console.log(valorTotalConfirmacao)
@@ -358,7 +362,10 @@ export function checkout(){
     
     const botaoFinalizar = document.querySelector("#btn-finalizar")
     botaoFinalizar.addEventListener('click', event => {
-        event.preventDefault()                
+        event.preventDefault()   
+        let numeroPedido = registrarCompra(descontoCupomFinal,precoFreteFinal,document.querySelector('input[name="pagamento"]:checked')?.value)             
+        fecharDialogCheckout()
+        mostrarDialogCompraRealisada(numeroPedido,valorTotalConfirmacao)
     })
 }
 
