@@ -1,4 +1,4 @@
-import { calcularFrete, verificarCupom, verificarValidadeCupom } from "./carrinho.js"
+import { aplicarCupom, calcularFrete, verificarCupom, verificarValidadeCupom } from "./carrinho.js"
 import { getCarrinhoCliente, getUsuarioLogado, registrarCompra } from "./storage.js"
 import { dialogoCheckout, esconderSecoesCheckout, fecharDialogCheckout, mostrarDialogCompraRealisada } from "./ui.js"
 import { formatarMoeda, getValorTotal, mascaraCartao, mascaraCEP, mascaraCPF, mascaraCVV, mascaraValidade, obterUltimos4Digitos, processarCartao, validarCEP, validarCPF, validarNome, validarPix } from "./utils.js"
@@ -163,7 +163,6 @@ export function checkout(){
         valorTotalConfirmacao = 0;
         let valorSubtotal = getValorTotal(getUsuarioLogado().id)
         valorTotalConfirmacao += valorSubtotal
-        console.log(valorTotalConfirmacao)
         subtotal.innerText = formatarMoeda(valorSubtotal)
         const frete = document.querySelector("#frete-confirmacao")
         let valorFreteConfirmacao = calcularFrete(campoCep.value,valorSubtotal)
@@ -174,12 +173,17 @@ export function checkout(){
                 descontoCupom.innerText = "Frete Gratis"
                 valorFreteConfirmacao.valor = 0
                 valorFreteConfirmacao.freteGratis = true
-            }else {
-                descontoCupom.innerText = formatarMoeda(cupomAplicado.valor)
-                valorTotalConfirmacao -= cupomAplicado.valor
-                descontoCupomFinal = cupomAplicado.valor
-                console.log(valorTotalConfirmacao)
+            } else {
+                if (cupomAplicado.tipo === "fixo"){
+                    descontoCupom.innerText = formatarMoeda(cupomAplicado.valor)
+                } else {
+                    descontoCupom.innerText = cupomAplicado.valor + "%"
+                }
+                valorTotalConfirmacao = aplicarCupom(valorTotalConfirmacao,cupomAplicado)
+                descontoCupomFinal = cupomAplicado
             }
+        } else {
+            descontoCupom.innerText = "Nenhm Cupom Aplicado"
         }
         precoFreteFinal = valorFreteConfirmacao.valor
         if (valorFreteConfirmacao.freteGratis){
@@ -188,7 +192,6 @@ export function checkout(){
             frete.innerText = formatarMoeda(valorFreteConfirmacao.valor)
         }
         valorTotalConfirmacao += valorFreteConfirmacao.valor
-        console.log(valorTotalConfirmacao)
 
         const totalFinalConfirmacao = document.querySelector("#total-final-confirmacao")
         totalFinalConfirmacao.innerText = formatarMoeda(valorTotalConfirmacao)

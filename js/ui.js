@@ -184,7 +184,7 @@ export function mostrarDialogCompraRealisada(numeroPedido,total){
     const numeroDoPedido = document.querySelector("#numero-do-pedido-finalizado")
     numeroDoPedido.innerText = numeroPedido
     const totalPedido = document.querySelector("#total-pedido-finalizado")
-    totalPedido.innerText = total
+    totalPedido.innerText = formatarMoeda(total)
     const botaoOk = document.querySelector("#ok-compra-finalizada")
     botaoOk.addEventListener('click',() => {
         dialogoCompraRealizada.close()

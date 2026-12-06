@@ -1,6 +1,6 @@
 import { produtos } from "../data/produtos.js";
 import { criptografarSenha } from "./auth.js";
-import { atualizarCarrinhoVisual } from "./carrinho.js";
+import { aplicarCupom, atualizarCarrinhoVisual } from "./carrinho.js";
 import { formatarData, getValorTotal } from "./utils.js";
 
 export async function salvarDadosCliente(dados){
@@ -415,12 +415,11 @@ export function removeToast(){
     localStorage.removeItem("toastPendente")
 }
 
-export function registrarCompra(descontoCupom,valorFrete, formaDePagamento){
+export function registrarCompra(Cupom,valorFrete, formaDePagamento){
     let compras = JSON.parse(localStorage.getItem("compras")) || []
     let produtosComprados = getCarrinhoCliente(getUsuarioLogado().id).produtosCarrinho
     let informacoesProdutos = []
     let subtotal = getValorTotal(getUsuarioLogado().id)
-    let desconto = descontoCupom || 0
     let frete = valorFrete
     let produtosNoSistema = getProdutos()
     produtosComprados.forEach(produtoComprado => {
@@ -439,6 +438,7 @@ export function registrarCompra(descontoCupom,valorFrete, formaDePagamento){
         informacoesProdutos.push(p)
     });
     let idCompra = "CP" + String(compras.length + 1).padStart(3,"0")
+    let valorTotal = aplicarCupom(subtotal,Cupom) + frete
     const compraDoCliente = {
         idCompra : idCompra,
         cliente : {
@@ -448,9 +448,9 @@ export function registrarCompra(descontoCupom,valorFrete, formaDePagamento){
         },
         itens : informacoesProdutos,
         subtotal : subtotal,
-        desconto : desconto,
+        desconto : Number(((subtotal + frete) - valorTotal).toFixed(2)),
         frete : frete,
-        valorTotal : subtotal + frete - desconto,
+        valorTotal : valorTotal,
         formaDePagamento : formaDePagamento,
         data : formatarData(Date.now())
     }

@@ -46,6 +46,9 @@ export function verificarValidadeCupom(cupomVerificado){
     }
 }
 export function aplicarCupom(valor, cupom){
+    if (!cupom){
+        return valor
+    }
     switch (cupom.tipo) {
         case "percentual":
             if (valor >= cupom.valorMinimo){
