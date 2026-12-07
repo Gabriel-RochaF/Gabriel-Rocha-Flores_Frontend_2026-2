@@ -1,7 +1,8 @@
 import { criptografarSenha, iniciarContagemLogado } from "./auth.js";
+import { tabelasComprasPerfilUsuario } from "./compras.js";
 import {atualizarDadosClientes, dadosDiferentes, getTimerLogin, getUsuarioLogado, resetarTempoLogin, salvarDadosCliente, setTimerLogin, verificaCPFNovoJaCadastrado, verificaEmailNovoJaCadastrado} from "./storage.js";
 import { botãoDeletar, protecaoLogin } from "./ui.js";
-import {mascaraCPF, mascaraTelefone, validarCPF, validarEmail, validarTelefone} from "./utils.js";
+import {mascaraCPF, mascaraTelefone, validarCPF, validarEmail, validarNome, validarTelefone} from "./utils.js";
 
 window.onload = function(){
     
@@ -22,6 +23,7 @@ window.onload = function(){
     let visualizarSenha = false
     botãoDeletar()
     protecaoLogin()
+    tabelasComprasPerfilUsuario()
     if (formulario === document.querySelector("#formulario-perfil")){
         id.value = getUsuarioLogado().id
         nome.value = getUsuarioLogado().nome
@@ -100,10 +102,10 @@ window.onload = function(){
     })
     formulario.addEventListener('submit',async (event) => {
         event.preventDefault()
-        let nomeinvalido = validarNome(nomeBoleto)
+        let nomeinvalido = validarNome(nome)
         if (nomeinvalido){
-            nomeBoleto.setCustomValidity(nomeinvalido);
-            nomeBoleto.reportValidity();
+            nome.setCustomValidity(nomeinvalido);
+            nome.reportValidity();
             nomeinvalido = ""
             return;
         }

@@ -8,6 +8,7 @@
             @import url(css/Stylesheet.css);
             @import url(css/Impressao.css);
         </style>
+        <script type="module" src="js/relatorios.js"></script>
         <script type="module" src="js/ui.js"></script>
     </head>
     <body>
@@ -28,10 +29,47 @@
             </nav>
         </header>
         <main class="relatorios">
+            <dialog id="modal-detalhes-compra">
+                <h2>Detalhes da Compra #<span id="detalhe-id-compra"></span></h2>
+                <div>
+                    <section>
+                        <p><strong>Data:</strong> <span id="detalhe-data"></span></p>
+                        <p><strong>Cliente:</strong> <span id="detalhe-cliente-nome"></span> (ID: <span id="detalhe-cliente-id"></span>)</p>
+                        <p><strong>Forma de Pagamento:</strong> <span id="detalhe-pagamento"></span></p>
+                    </section>
+
+                    <section>
+                        <label for="select-status-compra"><strong>Status do Pedido:</strong></label>
+                        <select id="select-status-compra" name="status">
+                            <option value="pago">Pago</option>
+                            <option value="enviado">Enviado</option>
+                            <option value="entregue">Entregue</option>
+                            <option value="cancelado">Cancelado</option>
+                        </select>
+                        <button type="button" id="btn-salvar-status">Salvar Status</button>
+                    </section>
+
+                    <section>
+                        <h3>Itens do Pedido</h3>
+                        <ul id="detalhe-itens-pedido"></ul>
+                    </section>
+
+                    <section>
+                        <p><strong>Subtotal: </strong><span id="detalhe-subtotal"></span></p>
+                        <p><strong>Desconto: </strong><span id="detalhe-desconto"></span></p>
+                        <p><strong>Frete: </strong><span id="detalhe-frete"></span></p>
+                        <hr>
+                        <p><strong>Valor Total: </strong><span id="detalhe-valor-total"></span></p>
+                    </section>
+
+                </div>
+                <button type="button" id="btn-fechar">Fechar</button>
+            </dialog>
             <img src="imagens/variados/super-show-supermercado-seeklogo.png" alt="Logo Super Show Supermercados" class="logo" id="imprimir-logo">
             <section class="tabela">
                 <div>
                     <h2 class="nao-imprimir">Relatório de Clientes</h2>
+                    <h3>Total de clientes: <span id="total-clientes"></span></h3>
                     <form class="nao-imprimir">
                         <label for="pesquisar-clientes">Pesquisar Cliente: <br></label><input type="search" name="pesquisar-clientes" id="pesquisar-clientes">
                         <label for="dado-cliente-pesquisado"> 
@@ -43,138 +81,131 @@
                         </select>
                         </label>
                     </form>
-                    <table>
+                    <table id="tabela-clientes">
                         <caption>Tabela de Clientes</caption>
                         <thead>
                             <tr>
-                                <th scope="col">ID</th>
-                                <th scope="col">Nome</th>
-                                <th scope="col">e-mail</th>
-                                <th scope="col">CPF</th>
+                                <th scope="col" class="cabecario-tabela-clientes" id="idTabelaCliente">ID</th>
+                                <th scope="col" class="cabecario-tabela-clientes" id="nomeTabelaCliente">Nome</th>
+                                <th scope="col" class="cabecario-tabela-clientes" id="emailTabelaCliente">e-mail</th>
+                                <th scope="col" class="cabecario-tabela-clientes" id="cpfTabelaCliente">CPF</th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>0001</td>
-                                <td>Carlos Eduardo da Silva</td>
-                                <td>carlose.silva@exemplo.com</td>
-                                <td>453.219.876-05</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>0002</td>
-                                <td>Mariana Costa Souza</td>
-                                <td>mariana.costas@exemplo.com</td>
-                                <td>109.843.521-99</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>0003</td>
-                                <td>Ricardo Alves Pereira</td>
-                                <td>ricardo.alves@exemplo.com</td>
-                                <td>287.654.321-47</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>0004</td>
-                                <td>Beatriz Rocha Lima</td>
-                                <td>beatriz.rlima@exemplo.com</td>
-                                <td>354.128.967-81</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>0005</td>
-                                <td>Lucas Gabriel Martins</td>
-                                <td>lucas.gmartins@exemplo.com</td>
-                                <td>021.987.643-52</td>
-                            </tr>
+                            
                         </tbody>
                     </table>
+                    <br>
+                    <div id="botoes-navegacao">
+                        <button id="retornar">retornar</button>
+                        <button id="avancar">Avançar</button>
+                    </div>
                 </div>
             </section>
 
             <section class="tabela">
-                <div>
+                <div id="tabelas-pedidos">
                     <h2 class="nao-imprimir">Relatório de Compras</h2>
-                    <form class="nao-imprimir">
-                        <label for="pesquisar-compras">Pesquisar Compras: <br></label><input type="search" name="pesquisar-compras" id="pesquisar-compras">
-                        <label for="dado-compras-pesquisada"> 
-                        <select name="dado-compras-pesquisada" id="dado-compras-pesquisada">
-                            <option value="id" selected>ID</option>
-                            <option value="cliente">Cliente</option>
-                            <option value="data">Data</option>
-                            <option value="produto">Produto</option>
-                        </select>
-                        </label>
+                    <div div="botao-impressao">
+                        <button>Imprimir Relatorio</button>
+                    </div>
+                    <h3>Total de Compras: <span id="total-de-compras"></span></h3>
+                    <h4>Faturamento: <span id="faturamento"></span></h4>
+                    <h4>Ticket-medio: <span id="ticket-medio"></span></h4>
+                    <h4>
+                        Top 5 Produtos:
+                        <ol id="top-5-produtos"></ol>
+                    </h4>
+                    <div class="box-grafico-vendas">
+                        <h4>Vendas por Período</h4>
+                        <div id="grafico-vendas-periodo" class="grafico-css"></div>
+                    </div>
+                    
+                    <form id="campos-de-pesquisa" class="nao-imprimir">
+                        <div id="campos-de-pesquisa-texto">
+                            <label for="pesquisar-compras">Pesquisar por ID da Compra ou Cliente: </label>
+                            <div>
+                                <input type="search" name="pesquisar-compras" id="pesquisar-compras">
+                                <label for="dado-compras-pesquisada"> 
+                                    <select name="dado-compras-pesquisada" id="dado-compras-pesquisada">
+                                        <option value="id" selected>ID</option>
+                                        <option value="cliente">Cliente</option>
+                                    </select>
+                                </label>
+                            </div>
+                            
+                            
+                    
+                            <label for="pesquisar-produto-compras">Produto Comprado: </label>
+                            <input type="search" name="pesquisar-produto-compras" id="pesquisar-produto-compras">
+                            <br>
+                            <button type="submit">Aplicar filtros</button>
+                            <br>
+                        </div>
+                        <div id="datas">
+                            <br>
+                            <label for="data-inicial">
+                                Apartir de:
+                                <input type="date" name="data-inicial" id="data-inicial">
+                            </label>
+                            <br>
+                            <label for="data-final">
+                                Até:
+                                <input type="date" name="data-final" id="data-final">
+                            </label>
+                        </div>
+                        
                     </form>
-                    <table id="tabela-pedidos">
-                        <caption>Tabela de pedidos</caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">ID da compra</th>
-                                <th scope="col">Cliente</th>
-                                <th scope="col">Produtos</th>
-                                <th scope="col">Quantidade</th>
-                                <th scope="col">Valor Total</th>
-                                <th scope="col"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>CP001</td>
-                                <td>Carlos Eduardo da Silva</td>
-                                <td>Arroz Tio João 5 kg, Feijão Carioca 1 kg</td>
-                                <td>1, 3</td>
-                                <td>62,76</td>
-                                <td>18/08/2026</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>CP002</td>
-                                <td>Mariana Costa Souza</td>
-                                <td>Alcatra,Batata Inglesa,Tomate</td>
-                                <td>2, 1.5, 1</td>
-                                <td>97,24</td>
-                                <td>04/09/2026</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>CP003</td>
-                                <td>Ricardo Alves Pereira</td>
-                                <td>Leite Integral Longa Vida 1L, Ovos Brancos 12 unidades, Manteiga com Sal 200g</td>
-                                <td>12, 2, 1</td>
-                                <td>116,98</td>
-                                <td>23/09/2026</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>CP004</td>
-                                <td>Beatriz Rocha Lima</td>
-                                <td>Detergente Líquido Neutro 500ml, Sabão em Pó 800g</td>
-                                <td>4, 2</td>
-                                <td>40,4</td>
-                                <td>01/10/2026</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>CP005</td>
-                                <td>Lucas Gabriel Martins</td>
-                                <td>Arroz Tio João 5 kg, Patinho, Tomate</td>
-                                <td>2, 1.2, 2</td>
-                                <td>105,38</td>
-                                <td>09/10/2026</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                    <h4></h4>
+                    <div id="tabela-pedido">                        
+                    </div>
+                    <template id="tmplt-pedido">
+                        <details>
+                            
+                            <table class="tabela-pedido">
+                                <summary>
+                                    <strong>ID da Compra: <span class="numPedido"></span> — Cliente: <span class="clientePedido"></span> — Data: <span class="dataPedido"></span> — Total: <span class="totalPedido"></span></strong>
+                                </summary>
+                                <caption>Pedidos</caption>
+                                <thead>
+                                    <tr>
+                                        <th>Produto</th>
+                                        <th>Quantidade</th>
+                                        <th>Valor Unitário/kg</th>
+                                        <th>Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="2"></th>
+                                        <th scope="row" class="Total">desconto:</th>
+                                        <td class="desconto"></td>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="2"></th>
+                                        <th scope="row" class="Total">frete:</th>
+                                        <td class="frete"></td>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="2"></th>
+                                        <th scope="row" class="Total">Subtotal:</th>
+                                        <td class="subtotal"></td>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="1"></th>
+                                        <th><button class="botao-mostrar-detalhes">Mostrar Detalhes da Compra</button></th>
+                                        <th scope="row" class="Total">Total: </th>
+                                        <td class="valor-total"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                            
+                        </details>
+                    </template>
+                <div>
             </section>
             <footer>
                 <div>

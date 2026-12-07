@@ -1,4 +1,4 @@
-import { getFimTimer, getTimerLogin, getUsuarios, removeTimer, removeTimerLogin, setFimTimer, setTimerLogin, setUsuarioLogado,resetarTempoLogin, deslogar, getUsuarioLogado, getCarrinhoVisitante, criarCarrinho, excluirCarrinhoVisitante } from "./storage.js";
+import { getFimTimer, getTimerLogin, getUsuarios, removeTimer, removeTimerLogin, setFimTimer, setTimerLogin, setUsuarioLogado,resetarTempoLogin, deslogar, getUsuarioLogado, getCarrinhoVisitante, criarCarrinho, excluirCarrinhoVisitante, verificarBanido } from "./storage.js";
 import { mostrarToast, protecaoLogin } from "./ui.js";
 async function gerarSaltPorId(id) {
     const codificador = new TextEncoder();
@@ -48,6 +48,9 @@ window.onload = async function login(){
         mostrarToast("Você precisa fazer login para Finalizar a compra.");
     }
     let formulariologin = document.querySelector("#formulario-login")
+    if (!formulariologin){
+        return
+    }
     let email = formulariologin.querySelector("#email-login")
     let senha = formulariologin.querySelector("#senha")
     let usuarios = getUsuarios();
@@ -128,6 +131,7 @@ window.onload = async function login(){
             }
             return;
         }
+        
         const senhaCriptografada = await criptografarSenha(senha.value,usuarioCadastrado.id)
         let senhaCorreta = usuarios.find(element =>{
             return element.email === email.value && element.senha === senhaCriptografada
@@ -142,6 +146,12 @@ window.onload = async function login(){
                 avisosLogin.style.visibility = "visible"
             }
             return;
+        }
+
+        if (verificarBanido(email.value)){
+            avisosLogin.textContent = "Usuario Banido"
+            avisosLogin.style.visibility = "visible"
+            return
         }
 
         let logado = await setUsuarioLogado(usuarioCadastrado)

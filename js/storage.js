@@ -452,10 +452,160 @@ export function registrarCompra(Cupom,valorFrete, formaDePagamento){
         frete : frete,
         valorTotal : valorTotal,
         formaDePagamento : formaDePagamento,
-        data : formatarData(Date.now())
+        data : formatarData(Date.now()),
+        status : "pago"
     }
     compras.push(compraDoCliente)
     localStorage.setItem("compras",JSON.stringify(compras))
     definirProdutos(produtosNoSistema)
     return idCompra
+}
+export function getCompras(){
+    return JSON.parse(localStorage.getItem("compras"))
+}
+export function getComprasCliente(){
+    let idCliente = getUsuarioLogado().id
+    let compras = getCompras()
+    if (!compras){
+        return
+    }
+    let comprasCliente = compras.filter(compra => compra.cliente.idCliente === idCliente) 
+    if (comprasCliente.length > 0) {
+        return comprasCliente
+    }
+    return 
+}
+
+export function getCompraPorId(idCompra) {
+    const compras = getCompras() || [];
+    return compras.find(compra => compra.idCompra === idCompra) || null;
+}
+
+export function atualizarStatusCompra(idCompra, novoStatus) {
+    const compras = getCompras() || [];
+    let compraEncontrada = false;
+
+    const comprasAtualizadas = compras.map(compra => {
+        if (compra.idCompra === idCompra) {
+            compraEncontrada = true;
+            return {
+                ...compra,
+                status: novoStatus
+            };
+        }
+        return compra;
+    });
+
+    if (compraEncontrada) {
+        localStorage.setItem("compras", JSON.stringify(comprasAtualizadas));
+        return true;
+    }
+
+    return false;
+}
+
+export function definirBanidos(banidos) {
+    localStorage.setItem("banidos", JSON.stringify(banidos));
+}
+
+export function getBanidos() {
+    return JSON.parse(localStorage.getItem("banidos")) || [];
+}
+
+export function alternarBanido(email) {
+    const banidos = getBanidos();
+    const index = banidos.indexOf(email);
+
+    if (index === -1) {
+        banidos.push(email);
+        definirBanidos(banidos);
+        return true;
+    } else {
+        banidos.splice(index, 1);
+        definirBanidos(banidos);
+        return false;
+    }
+}
+
+export function verificarBanido(email) {
+    const banidos = getBanidos();
+    return banidos.includes(email);
+}
+
+export function calcularFaturamento() {
+    const compras = getCompras() || [];
+    
+    const faturamento = compras
+        .filter(compra => compra.status !== "cancelado")
+        .reduce((acumulador, compra) => acumulador + Number(compra.valorTotal), 0);
+
+    return Number(faturamento.toFixed(2));
+}
+
+export function calcularTicketMedio() {
+    const compras = getCompras() || [];
+    const comprasValidas = compras.filter(compra => compra.status !== "cancelado");
+
+    if (comprasValidas.length === 0) {
+        return 0;
+    }
+
+    const faturamentoTotal = calcularFaturamento();
+    const ticketMedio = faturamentoTotal / comprasValidas.length;
+
+    return Number(ticketMedio.toFixed(2));
+}
+
+export function obterTop5ProdutosMaisVendidos() {
+    const compras = getCompras() || [];
+    const vendasPorProduto = {};
+
+    compras
+        .filter(compra => compra.status !== "cancelado")
+        .forEach(compra => {
+            compra.itens.forEach(item => {
+                if (!vendasPorProduto[item.idproduto]) {
+                    vendasPorProduto[item.idproduto] = {
+                        idproduto: item.idproduto,
+                        nomeProduto: item.nomeProduto,
+                        quantidadeTotal: 0
+                    };
+                }
+                vendasPorProduto[item.idproduto].quantidadeTotal += Number(item.quantidade);
+            });
+        });
+
+    return Object.values(vendasPorProduto)
+        .sort((a, b) => b.quantidadeTotal - a.quantidadeTotal)
+        .slice(0, 5);
+}
+
+export function obterVendasPorPeriodo(listaCompras = null) {
+    const compras = listaCompras || getCompras() || [];
+    const vendasAgrupadas = {};
+
+    compras
+        .filter(compra => compra.status !== "Cancelado" && compra.status !== "cancelado")
+        .forEach(compra => {
+            const dataLimpa = String(compra.data).split(" ")[0];
+            vendasAgrupadas[dataLimpa] = (vendasAgrupadas[dataLimpa] || 0) + Number(compra.valorTotal);
+        });
+
+    const lista = Object.entries(vendasAgrupadas).map(([periodo, total]) => ({
+        periodo,
+        total: Number(total.toFixed(2))
+    }));
+
+    lista.sort((a, b) => {
+        const [dA, mA, aA] = a.periodo.split("/");
+        const [dB, mB, aB] = b.periodo.split("/");
+        return new Date(`${aA}-${mA}-${dA}`) - new Date(`${aB}-${mB}-${dB}`);
+    });
+
+    const maiorValor = Math.max(...lista.map(item => item.total), 0);
+
+    return lista.map(item => ({
+        ...item,
+        percentual: maiorValor > 0 ? Math.round((item.total / maiorValor) * 100) : 0
+    }));
 }

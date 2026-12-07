@@ -1,5 +1,5 @@
 import { aplicarCupom, calcularFrete, verificarCupom, verificarValidadeCupom } from "./carrinho.js"
-import { getCarrinhoCliente, getUsuarioLogado, registrarCompra } from "./storage.js"
+import { getCarrinhoCliente, getComprasCliente, getUsuarioLogado, registrarCompra } from "./storage.js"
 import { dialogoCheckout, esconderSecoesCheckout, fecharDialogCheckout, mostrarDialogCompraRealisada } from "./ui.js"
 import { formatarMoeda, getValorTotal, mascaraCartao, mascaraCEP, mascaraCPF, mascaraCVV, mascaraValidade, obterUltimos4Digitos, processarCartao, validarCEP, validarCPF, validarNome, validarPix } from "./utils.js"
 
@@ -372,3 +372,54 @@ export function checkout(){
     })
 }
 
+export function tabelasComprasPerfilUsuario(){
+    const templatePedido = document.querySelector("#tmplt-pedido")
+    if (!templatePedido){
+        return
+    }
+    const divPedidos = document.querySelector("#div-pedidos")
+    if (!getComprasCliente()){
+        divPedidos.querySelector('h4').innerText = "Nenhuma Compra Realizada ainda"
+        return
+    }
+    getComprasCliente().forEach(compra => {
+        let copiaTemplate = templatePedido.content.cloneNode(true);
+
+        copiaTemplate.querySelector(".numPedido").innerText = compra.idCompra
+
+        copiaTemplate.querySelector(".dataPedido").innerText = compra.data
+
+        copiaTemplate.querySelector(".totalPedido").innerText = formatarMoeda(compra.valorTotal)
+
+        copiaTemplate.querySelector('caption').innerText = "pedido " + compra.idCompra
+        const tbody = copiaTemplate.querySelector('tbody')
+        compra.itens.forEach(produtoCompra => {
+            const tr = document.createElement('tr')
+
+            const tdProduto = document.createElement('td')
+            tdProduto.innerText = produtoCompra.nomeProduto
+            tr.appendChild(tdProduto)
+
+            const tdQuantidadeProduto = document.createElement('td')
+            tdQuantidadeProduto.innerText = produtoCompra.quantidade
+            tr.appendChild(tdQuantidadeProduto)
+
+            const tdValorUnitarioProduto = document.createElement('td')
+            tdValorUnitarioProduto.innerText = formatarMoeda(produtoCompra.precoUnitario)
+            tr.appendChild(tdValorUnitarioProduto)
+
+            const tdValoTotalProduto = document.createElement('td')
+            tdValoTotalProduto.innerText = formatarMoeda(produtoCompra.quantidade * produtoCompra.precoUnitario)
+            tr.appendChild(tdValoTotalProduto)
+
+            tbody.appendChild(tr)
+        })
+
+        copiaTemplate.querySelector(".desconto").innerText = formatarMoeda(compra.desconto)
+        copiaTemplate.querySelector(".frete").innerText = formatarMoeda(compra.frete)
+        copiaTemplate.querySelector(".subtotal").innerText = formatarMoeda(compra.subtotal)
+        copiaTemplate.querySelector(".valor-total").innerText = formatarMoeda(compra.valorTotal)
+
+        divPedidos.appendChild(copiaTemplate)
+    }); 
+}

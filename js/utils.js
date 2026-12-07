@@ -191,15 +191,16 @@ export function validarNome(campoNome){
 export function getValorTotal(idCliente, cupom) {
   let carrinho
   if (idCliente){
-    carrinho = getCarrinhoCliente(idCliente);
+    carrinho = getCarrinhoCliente(idCliente).produtosCarrinho;
   } else {
     carrinho = getCarrinhoVisitante()
   }
-  if (!carrinho || !carrinho.produtosCarrinho) {
+  
+  if (!carrinho) {
     return 0;
   }
-
-  const valorTotal = carrinho.produtosCarrinho.reduce((total, produto) => {
+  
+  const valorTotal = carrinho.reduce((total, produto) => {
     const preco = produto.preco || 0;
     const quantidade = produto.quantidade || 1;
 
@@ -229,10 +230,50 @@ export function formatarData(data){
     timeStyle:"short"
   }).format(data)
 }
+export function desformatarData(texto) {
+  const [dataParte, horaParte] = texto.replace(/"/g, '').split(', ');
+  const [dia, mes, ano] = dataParte.split('/');
+  const [hora, minuto] = horaParte.split(':');
+
+  return new Date(ano, mes - 1, dia, hora, minuto);
+}
 
 export function validarCEP(cep) {
   const cepLimpo = String(cep).replace(/\D/g, "");
   return /^\d{8}$/.test(cepLimpo);
 }
 
-                
+export function comparacaoParaPesquisar(comparado,pesquisa){
+  comparado = comparado.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, "")
+  pesquisa = pesquisa.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, "")
+
+  return comparado.includes(pesquisa)
+}
+
+export function destacarPesquisa(textoOriginal, pesquisa) {
+  const textoStr = String(textoOriginal);
+  if (!pesquisa || !pesquisa.trim()) return textoStr;
+
+  const normalizar = (str) =>
+    String(str).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, "");
+
+  const textoNorm = normalizar(textoStr);
+  const pesquisaNorm = normalizar(pesquisa);
+
+  let resultado = "";
+  let ultimoIndice = 0;
+  let indice = textoNorm.indexOf(pesquisaNorm);
+
+  while (indice !== -1) {
+    resultado += textoStr.slice(ultimoIndice, indice);
+    const trechoOriginal = textoStr.slice(indice, indice + pesquisaNorm.length);
+    resultado += `<mark>${trechoOriginal}</mark>`;
+
+    ultimoIndice = indice + pesquisaNorm.length;
+    indice = textoNorm.indexOf(pesquisaNorm, ultimoIndice);
+  }
+
+  resultado += textoStr.slice(ultimoIndice);
+  return resultado;
+}
+

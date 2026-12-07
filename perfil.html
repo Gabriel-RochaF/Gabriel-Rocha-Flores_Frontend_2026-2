@@ -68,64 +68,51 @@
                 </dialog>
             </section>
             <section class="tabela">
-                <div>
+                <div id="div-pedidos">
                     <h2>Ultimos Pedidos</h2>
-                    <table>
-                        <caption>Meus Pedidos</caption>
-                        <thead>
-                            <tr>
-                                <th>Dia do pedido</th>
-                                <th>Produto</th>
-                                <th>Quantidade/kg</th>
-                                <th>Valor Unitário/kg</th>
-                                <th>Valor</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>5/10/2026</td>
-                                <td>Arroz Tio João 5 kg</td>
-                                <td>1</td>
-                                <td>R$ 21,39</td>
-                                <td>R$ 21,39</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>5/10/2026</td>
-                                <td>Feijão Carioca 1 kg</td>
-                                <td>2</td>
-                                <td>R$ 13,79</td>
-                                <td>R$ 27,58</td>
-                            </tr>
-                        </tbody>
-                        <tbody>
-                            <tr>
-                                <td>8/10/2026</td>
-                                <td>Batata Inglesa</td>
-                                <td>2,5</td>
-                                <td>R$ 3,49</td>
-                                <td>R$ 8,73</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <th colspan="3"></th>
-                                <th scope="row" class="Total">desconto:</th>
-                                <td>R$ 0,00</td>
-                            </tr>
-                            <tr>
-                                <th colspan="3"></th>
-                                <th scope="row" class="Total">Total:</th>
-                                <td>R$ 57,70</td>
-                            </tr>
-                            <tr>
-                                <th colspan="3"></th>
-                                <th scope="row" class="Total">Total Com Desconto:</th>
-                                <td>R$ 57,70</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                    <h4></h4>
+                        <template id="tmplt-pedido">
+                            <details>
+                                <table class="tabela-pedido">
+                                    <summary>
+                                        <strong>Pedido: <span class="numPedido"></span> — Data: <span class="dataPedido"></span> — Total: <span class="totalPedido"></span></strong>
+                                    </summary>
+                                    <caption>Meus Pedidos</caption>
+                                    <thead>
+                                        <tr>
+                                            <th>Produto</th>
+                                            <th>Quantidade</th>
+                                            <th>Valor Unitário/kg</th>
+                                            <th>Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="2"></th>
+                                            <th scope="row" class="Total">desconto:</th>
+                                            <td class="desconto"></td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="2"></th>
+                                            <th scope="row" class="Total">frete:</th>
+                                            <td class="frete"></td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="2"></th>
+                                            <th scope="row" class="Total">Subtotal:</th>
+                                            <td class="subtotal"></td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="2"></th>
+                                            <th scope="row" class="Total">Total: </th>
+                                            <td class="valor-total"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </details>
+                        </template>
                 </div>
             </section>
             <footer>

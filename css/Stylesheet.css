@@ -402,8 +402,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible 
 .tabela {
     display: flex;
     justify-content: center;
+
 }
-.tabela div {
+.tabela table {
+    width: 100%;
+}
+.tabela>div {
+    min-width: 31em;
     background-color: rgb(248, 186, 28);
     padding: 15px;
     border-radius: 5px;
@@ -825,4 +830,110 @@ dialog::backdrop {
     border: 0;
     font-size: medium;
     font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}
+
+.cabecario-tabela-clientes:hover{
+    background-color: rgba(255, 255, 255, 0.601);
+    cursor: pointer;
+}
+
+#tabela-clientes mark {
+    background-color: #555a6188;
+    color: #ffffff;
+}
+
+#campos-de-pesquisa-texto {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+#campos-de-pesquisa {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+#datas {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: fit-content;
+}
+
+.botao-banir {
+    padding: 6px;
+    width: 6em;
+    padding-left: 1em;
+    padding-right: 1em;
+    background-color: red;
+    color: white;
+    border: 0px;
+    border-radius: 10px;
+}
+
+.botao-banido{
+    background-color: white !important;
+    color: black;
+
+}
+
+.box-grafico-vendas {
+  margin: 20px 0;
+  padding: 16px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.box-grafico-vendas h4 {
+  margin: 0 0 12px 0;
+  color: #1f2937;
+}
+
+.grafico-css {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 220px;
+  padding: 28px 12px 8px;
+  border-bottom: 2px solid #9ca3af;
+  overflow-x: auto;
+}
+
+.coluna-periodo {
+  flex: 1;
+  min-width: 60px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.coluna-valor {
+  font-size: 11px;
+  font-weight: bold;
+  color: #374151;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.coluna-barra {
+  width: 100%;
+  max-width: 48px;
+  height: var(--altura, 0%);
+  min-height: 4px;
+  background-color: #16a34a; 
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease, background-color 0.2s ease;
+}
+
+.coluna-barra:hover {
+  background-color: #15803d;
+}
+
+.coluna-data {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #4b5563;
 }

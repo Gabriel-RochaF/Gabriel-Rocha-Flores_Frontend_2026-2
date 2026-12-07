@@ -1,5 +1,6 @@
 import { iniciarContagemLogado } from "./auth.js"
-import { criarAdministrador, criarCarrinho, criarCarrinhoVisitante, deletarConta, deslogar, getCarrinhoCliente, getTimerLogin, getToast, getUsuarioLogado, removeTimerLogin, removeToast, resetarTempoLogin, salvarToast } from "./storage.js"
+import { ordenarComprasClientes } from "./relatorios.js"
+import { atualizarStatusCompra, criarAdministrador, criarCarrinho, criarCarrinhoVisitante, definirProdutos, deletarConta, deslogar, getCarrinhoCliente, getCompraPorId, getProdutos, getTimerLogin, getToast, getUsuarioLogado, obterVendasPorPeriodo, removeTimerLogin, removeToast, resetarTempoLogin, salvarToast } from "./storage.js"
 import { formatarMoeda, getValorTotal } from "./utils.js"
 
 export async function protecaoLogin(){
@@ -190,4 +191,85 @@ export function mostrarDialogCompraRealisada(numeroPedido,total){
         dialogoCompraRealizada.close()
     })
 
+}
+
+export function mostrarDetalhesCompra(idCompra){
+    const modalDetalhesCompra = document.querySelector("#modal-detalhes-compra")
+    document.querySelector("#detalhe-id-compra").innerText = idCompra
+    const compra = getCompraPorId(idCompra)
+    document.querySelector("#detalhe-data").innerText = compra.data
+    document.querySelector("#detalhe-cliente-nome").innerText = compra.cliente.nome
+    document.querySelector("#detalhe-cliente-id").innerText = compra.cliente.idCliente
+    document.querySelector("#detalhe-pagamento").innerText = compra.formaDePagamento
+    const statusSelecionado = document.querySelector("#select-status-compra")
+    statusSelecionado.value = compra.status
+    
+    const botaoSalvarStatus = document.querySelector("#btn-salvar-status")
+    
+    if (statusSelecionado.value === "cancelado"){
+        botaoSalvarStatus.disabled = true
+    }
+    botaoSalvarStatus.addEventListener('click', () => {
+        atualizarStatusCompra(idCompra,statusSelecionado.value)
+        ordenarComprasClientes()
+        if (statusSelecionado.value === "cancelado"){
+            botaoSalvarStatus.disabled = true
+            modalDetalhesCompra.close()
+            let produtosNoSistema = getProdutos()
+            compra.itens.forEach(produtoComprado => {
+                produtosNoSistema.forEach(produto => {
+                    if(produto.id === produtoComprado.idproduto){
+                        produto.estoque += produtoComprado.quantidade
+                    }
+                });
+            });
+            definirProdutos(produtosNoSistema)
+        }
+    })
+    
+    
+    let listaProdutos = document.querySelector("#detalhe-itens-pedido")
+    listaProdutos.innerHTML = ""
+    compra.itens.forEach(iten => {
+        let li = document.createElement("li")
+        li.textContent = iten.quantidade + "x " + iten.nomeProduto + " : " + formatarMoeda(iten.quantidade * iten.precoUnitario)
+        listaProdutos.appendChild(li)
+    });
+    document.querySelector("#detalhe-subtotal").innerText = formatarMoeda(compra.subtotal)
+    document.querySelector("#detalhe-desconto").innerText = formatarMoeda(compra.desconto)
+    document.querySelector("#detalhe-frete").innerText = formatarMoeda(compra.frete)
+    document.querySelector("#detalhe-valor-total").innerText = formatarMoeda(compra.valorTotal)
+    modalDetalhesCompra.showModal()
+
+    const botaoFecharModal = document.querySelector("#btn-fechar")
+    botaoFecharModal.addEventListener('click', () => {
+        modalDetalhesCompra.close()
+    })
+}
+
+export function renderizarGraficoVendas(comprasFiltradas = null) {
+    const container = document.getElementById("grafico-vendas-periodo");
+    if (!container) return;
+
+    const dados = obterVendasPorPeriodo(comprasFiltradas);
+
+    if (dados.length === 0) {
+        container.innerHTML = "<p>Nenhuma venda registrada no período.</p>";
+        return;
+    }
+
+    container.innerHTML = dados.map(item => {
+        const valorFormatado = item.total.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+        return `
+            <div class="coluna-periodo">
+                <span class="coluna-valor">${valorFormatado}</span>
+                <div class="coluna-barra" style="--altura: ${item.percentual}%;" title="${item.periodo}: ${valorFormatado}"></div>
+                <span class="coluna-data">${item.periodo.slice(0, 5)}</span>
+            </div>
+        `;
+    }).join("");
 }

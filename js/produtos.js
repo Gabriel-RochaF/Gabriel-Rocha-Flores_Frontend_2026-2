@@ -3,7 +3,7 @@ import { atualizarCarrinhoVisual } from "./carrinho.js";
 import { checkout } from "./compras.js";
 import { criarCarrinho, criarCarrinhoVisitante, diminuirProdutoCarrinho, diminuirProdutoCarrinhoVisitante, getCarrinhoCliente, getCarrinhoVisitante, getProdutos, getTimerLogin, getUsuarioLogado, removerProdutoCarrinho, removerProdutoCarrinhoVisitante, resetarTempoLogin, setUsuarioLogado } from "./storage.js";
 import { detalhesProdutos, mostrarDialogCompraRealisada, mostrarToastPendente, protecaoLogin } from "./ui.js";
-import { formatarMoeda } from "./utils.js";
+import { comparacaoParaPesquisar, formatarMoeda } from "./utils.js";
 
 
 window.onload = async function(){
@@ -187,8 +187,8 @@ window.onload = async function(){
             if (pesquisa){
                 todosOsProdutos.forEach(element => {
                     let h3 = element.querySelectorAll("h3");
-                    var nome = h3[0].innerText.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, "");
-                    if (!nome.includes((pesquisa.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, "")))) {
+                    var nome = h3[0].innerText;
+                    if (!comparacaoParaPesquisar(nome,pesquisa)) {
                         element.style.display = "none"
                     }
                 });
