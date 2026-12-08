@@ -26,6 +26,7 @@
                 <a href="loja.html" id="link-loja"><img src="imagens/icones/carrinhoDeCompras.png" alt="carrinho de compras"></a>
                 <a href="relatorios.html" id="link-relatorios"><img src="imagens/icones/tabela.png" alt="tabela relatorios"></a>
                 <button type="button" id="sair-da-conta">Sair <img src="imagens/icones/sair.png" alt="porta para sair da conta"></button>
+                <button type="button" id="btn-tema">&#9788;</button>
             </nav>
         </header>
         <main class="relatorios">
@@ -107,9 +108,6 @@
             <section class="tabela">
                 <div id="tabelas-pedidos">
                     <h2 class="nao-imprimir">Relatório de Compras</h2>
-                    <div div="botao-impressao">
-                        <button>Imprimir Relatorio</button>
-                    </div>
                     <h3>Total de Compras: <span id="total-de-compras"></span></h3>
                     <h4>Faturamento: <span id="faturamento"></span></h4>
                     <h4>Ticket-medio: <span id="ticket-medio"></span></h4>
@@ -206,6 +204,24 @@
                         </details>
                     </template>
                 <div>
+            </section>
+            <section class="tabela">
+                <div>
+                    <h2>Mensagem Clientes</h2>
+                    <h4 id="aviso-nenhuma-mensagem"></h4>
+                    <div id="area-mensagens">
+
+                    </div>
+                    <template id="template-mensagem">
+                        <details>
+                            <summary>
+                                <strong>Cliente: <span class="nome-cliente"></span> — Data: <span class="data-mensagem"></span></strong> 
+                            </summary>
+                            <h4>Email: <span class="email-contato"></span></h4>
+                            <h4>Mensagem: <br><span class="mensagem-cliente"></span></h4>
+                        </details>
+                    </template>
+                </div>
             </section>
             <footer>
                 <div>

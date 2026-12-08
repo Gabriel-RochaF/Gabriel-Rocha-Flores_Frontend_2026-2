@@ -609,3 +609,73 @@ export function obterVendasPorPeriodo(listaCompras = null) {
         percentual: maiorValor > 0 ? Math.round((item.total / maiorValor) * 100) : 0
     }));
 }
+
+export function salvarMensagemContato(nome, email, mensagem) {
+    try {
+        const mensagens = JSON.parse(localStorage.getItem("mensagensContato")) || [];
+
+        const novaMensagem = {
+            id: "MSG" + String(mensagens.length + 1).padStart(3, "0"),
+            nome: nome,
+            email: email,
+            mensagem: mensagem,
+            data: formatarData(Date.now()),
+            visualizado: false
+        };
+
+        mensagens.push(novaMensagem);
+        localStorage.setItem("mensagensContato", JSON.stringify(mensagens));
+        return true;
+    } catch (error) {
+        console.log("ERRO:" + error);
+        return false;
+    }
+}
+
+export function getMensagensContato() {
+    return JSON.parse(localStorage.getItem("mensagensContato")) || [];
+}
+
+export function marcarMensagemComoVisualizada(id, status = true) {
+    try {
+        const mensagens = JSON.parse(localStorage.getItem("mensagensContato")) || [];
+        const index = mensagens.findIndex(msg => msg.id === id);
+
+        if (index !== -1) {
+            mensagens[index].visualizado = status;
+            localStorage.setItem("mensagensContato", JSON.stringify(mensagens));
+            return true;
+        }
+
+        return false;
+    } catch (error) {
+        console.log("ERRO:" + error);
+        return false;
+    }
+}
+
+function salvarTema(tema) {
+    localStorage.setItem('tema', tema);
+}
+
+export function alternarTema(btnTema) {
+    document.body.classList.toggle('tema-escuro');
+    
+    if (document.body.classList.contains('tema-escuro')) {
+        btnTema.innerHTML = '&#9728;';
+        salvarTema('escuro');
+    } else {
+        btnTema.innerHTML = '&#9788;';
+        salvarTema('claro');
+    }
+}
+
+export function setTema(){
+    const temaSalvo = localStorage.getItem('tema');
+    const sistemaEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    if (temaSalvo === 'escuro' || (!temaSalvo && sistemaEscuro)) {
+        document.body.classList.add('tema-escuro');
+        document.getElementById('btn-tema').innerHTML = '&#9728;';
+    }
+}

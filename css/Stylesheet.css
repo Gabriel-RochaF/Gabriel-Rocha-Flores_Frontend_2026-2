@@ -937,3 +937,138 @@ dialog::backdrop {
   font-size: 12px;
   color: #4b5563;
 }
+
+#mensagem-cliente {
+    max-width: 30em;
+}
+
+body.tema-escuro, 
+body.tema-escuro main, 
+html:has(body.tema-escuro) {
+    background-color: #191632;
+    color: #e4e4e7;
+}
+
+body.tema-escuro header, 
+body.tema-escuro footer {
+    background-color: #020517;
+    color: #ffffff;
+}
+
+body.tema-escuro a {
+    color: #f4f4f5;
+}
+
+body.tema-escuro .links a, 
+body.tema-escuro .links button {
+    border-color: #e4e4e7;
+    color: #ffffff;
+}
+
+body.tema-escuro .links a:hover, 
+body.tema-escuro .links button:hover, 
+body.tema-escuro nav a[aria-current="page"] {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Inverte ícones escuros, exceto se você usar emojis no botão de tema */
+body.tema-escuro .links button:not(#btn-tema) img, 
+body.tema-escuro .links a img {
+    filter: invert(1);
+}
+
+body.tema-escuro input, 
+body.tema-escuro textarea, 
+body.tema-escuro select {
+    background-color: #27272a;
+    color: #f4f4f5;
+    border: 1px solid #3f3f46;
+}
+
+body.tema-escuro input::placeholder, 
+body.tema-escuro textarea::placeholder {
+    color: #a1a1aa;
+}
+
+body.tema-escuro button {
+    background-color: #27272a;
+    color: #f4f4f5;
+    border: 1px solid #52525b;
+}
+
+body.tema-escuro button:hover {
+    background-color: #3f3f46;
+}
+
+body.tema-escuro #produtos .produto, 
+body.tema-escuro #produtos-carrinho .produto {
+    background-color: #1e1e22;
+    border-color: #3f3f46;
+}
+
+body.tema-escuro #filtros, 
+body.tema-escuro #conta form, 
+body.tema-escuro .tabela > div {
+    background-color: #27272a;
+    border: 1px solid #d97706;
+    color: #f4f4f5;
+}
+
+body.tema-escuro td, 
+body.tema-escuro th {
+    border-color: #52525b;
+}
+
+body.tema-escuro .cabecario-tabela-clientes:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+body.tema-escuro #dialog-produto, 
+body.tema-escuro #dialog-checkout {
+    background-color: #18181b;
+    color: #f4f4f5;
+    border: 1px solid #3f3f46;
+}
+
+body.tema-escuro #Adicionar-produto-dialog img {
+    filter: invert(1);
+}
+
+body.tema-escuro #confirmar-compra {
+    background-color: #15803d;
+    color: #ffffff;
+}
+
+body.tema-escuro #confirmar-compra:hover {
+    background-color: #166534;
+}
+
+body.tema-escuro #mensagem-compra {
+    background-color: #14532d;
+    color: #dcfce7;
+}
+
+body.tema-escuro .box-grafico-vendas {
+    background-color: #1e1e22;
+    border-color: #3f3f46;
+}
+
+body.tema-escuro .box-grafico-vendas h4 {
+    color: #f4f4f5;
+}
+
+body.tema-escuro .coluna-valor {
+    color: #e4e4e7;
+}
+
+body.tema-escuro .coluna-data {
+    color: #a1a1aa;
+}
+
+body.tema-escuro .grafico-css {
+    border-bottom-color: #52525b;
+}
+
+body.tema-escuro #descricao h2 {
+    background-color: rgba(24, 24, 27, 0.75);
+}

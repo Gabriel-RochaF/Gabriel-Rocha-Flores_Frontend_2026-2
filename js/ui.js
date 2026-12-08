@@ -1,10 +1,18 @@
 import { iniciarContagemLogado } from "./auth.js"
 import { ordenarComprasClientes } from "./relatorios.js"
-import { atualizarStatusCompra, criarAdministrador, criarCarrinho, criarCarrinhoVisitante, definirProdutos, deletarConta, deslogar, getCarrinhoCliente, getCompraPorId, getProdutos, getTimerLogin, getToast, getUsuarioLogado, obterVendasPorPeriodo, removeTimerLogin, removeToast, resetarTempoLogin, salvarToast } from "./storage.js"
+import { alternarTema, atualizarStatusCompra, criarAdministrador, criarCarrinho, criarCarrinhoVisitante, definirProdutos, deletarConta, deslogar, getCarrinhoCliente, getCompraPorId, getProdutos, getTimerLogin, getToast, getUsuarioLogado, obterVendasPorPeriodo, removeTimerLogin, removeToast, resetarTempoLogin, salvarMensagemContato, salvarToast, setTema } from "./storage.js"
 import { formatarMoeda, getValorTotal } from "./utils.js"
 
 export async function protecaoLogin(){
     await criarAdministrador()
+    configurarAreaContato()
+    
+    setTema()
+    const btnTema = document.querySelector("#btn-tema")
+    btnTema.addEventListener('click', () => {
+        alternarTema(btnTema)
+    })
+
     const linkCadastro = document.querySelector("#link-cadastro")
     const linkLogin = document.querySelector("#link-login")
     const linkPerfil = document.querySelector("#link-perfil")
@@ -272,4 +280,19 @@ export function renderizarGraficoVendas(comprasFiltradas = null) {
             </div>
         `;
     }).join("");
+}
+
+function configurarAreaContato() {
+    const formularioContato = document.querySelector("#mensagem-contato")
+    if (!formularioContato){
+        return
+    }
+    formularioContato.addEventListener('submit', (event) => {
+        event.preventDefault()
+        location.reload();
+        const nome = formularioContato.querySelector("#nome").value
+        const email = formularioContato.querySelector("#email").value
+        const mensagem = formularioContato.querySelector("#mensagem").value
+        salvarMensagemContato(nome,email,mensagem)
+    })
 }

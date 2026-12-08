@@ -1,9 +1,10 @@
-import { alternarBanido, calcularFaturamento, calcularTicketMedio, getBanidos, getCompras, getUsuarios, obterTop5ProdutosMaisVendidos, verificarBanido } from "./storage.js"
+import { alternarBanido, calcularFaturamento, calcularTicketMedio, getBanidos, getCompras, getMensagensContato, getUsuarios, obterTop5ProdutosMaisVendidos, verificarBanido } from "./storage.js"
 import { mostrarDetalhesCompra, protecaoLogin, renderizarGraficoVendas } from "./ui.js"
 import { comparacaoParaPesquisar, desformatarData, destacarPesquisa, formatarMoeda } from "./utils.js"
 
 window.onload = function(){
     organizarTabelaClientes("id")
+    ordenarMesagemsCliente()
     ordenarComprasClientes()
     protecaoLogin()
     const totalClientes = document.querySelector("#total-clientes")
@@ -215,8 +216,8 @@ export function ordenarComprasClientes(formData){
     const tabelasPedidos = document.querySelector("#tabelas-pedidos")
     tabelasPedidos.querySelector('form').style.display = ""
     document.querySelector("#total-de-compras").innerText = getCompras().length
-    document.querySelector("#faturamento").innerText = calcularFaturamento()
-    document.querySelector("#ticket-medio").innerText = calcularTicketMedio()
+    document.querySelector("#faturamento").innerText = formatarMoeda(calcularFaturamento())
+    document.querySelector("#ticket-medio").innerText = formatarMoeda(calcularTicketMedio())
     const top5produtos = document.querySelector("#top-5-produtos")
     obterTop5ProdutosMaisVendidos().forEach(produto => {
         const li = document.createElement('li')
@@ -272,50 +273,68 @@ export function ordenarComprasClientes(formData){
     divPedidos.innerText = ""
     compras.forEach(compra => {
         let copiaTemplate = templatePedido.content.cloneNode(true);
-    
-            copiaTemplate.querySelector(".numPedido").innerText = compra.idCompra
 
-            copiaTemplate.querySelector(".clientePedido").innerText = compra.cliente.nome
-    
-            copiaTemplate.querySelector(".dataPedido").innerText = compra.data
-    
-            copiaTemplate.querySelector(".totalPedido").innerText = formatarMoeda(compra.valorTotal)
+        copiaTemplate.querySelector(".numPedido").innerText = compra.idCompra
 
-            const botaoDetalhesCompra = copiaTemplate.querySelector(".botao-mostrar-detalhes")
+        copiaTemplate.querySelector(".clientePedido").innerText = compra.cliente.nome
 
-            botaoDetalhesCompra.addEventListener('click', () => {
-                mostrarDetalhesCompra(compra.idCompra)
-            })
-            copiaTemplate.querySelector('caption').innerText = "pedido " + compra.idCompra
-            const tbody = copiaTemplate.querySelector('tbody')
-            compra.itens.forEach(produtoCompra => {
-                const tr = document.createElement('tr')
-    
-                const tdProduto = document.createElement('td')
-                tdProduto.innerText = produtoCompra.nomeProduto
-                tr.appendChild(tdProduto)
-    
-                const tdQuantidadeProduto = document.createElement('td')
-                tdQuantidadeProduto.innerText = produtoCompra.quantidade
-                tr.appendChild(tdQuantidadeProduto)
-    
-                const tdValorUnitarioProduto = document.createElement('td')
-                tdValorUnitarioProduto.innerText = formatarMoeda(produtoCompra.precoUnitario)
-                tr.appendChild(tdValorUnitarioProduto)
-    
-                const tdValoTotalProduto = document.createElement('td')
-                tdValoTotalProduto.innerText = formatarMoeda(produtoCompra.quantidade * produtoCompra.precoUnitario)
-                tr.appendChild(tdValoTotalProduto)
-    
-                tbody.appendChild(tr)
-            })
-    
-            copiaTemplate.querySelector(".desconto").innerText = formatarMoeda(compra.desconto)
-            copiaTemplate.querySelector(".frete").innerText = formatarMoeda(compra.frete)
-            copiaTemplate.querySelector(".subtotal").innerText = formatarMoeda(compra.subtotal)
-            copiaTemplate.querySelector(".valor-total").innerText = formatarMoeda(compra.valorTotal)
-    
-            divPedidos.appendChild(copiaTemplate)
-        }); 
+        copiaTemplate.querySelector(".dataPedido").innerText = compra.data
 
+        copiaTemplate.querySelector(".totalPedido").innerText = formatarMoeda(compra.valorTotal)
+
+        const botaoDetalhesCompra = copiaTemplate.querySelector(".botao-mostrar-detalhes")
+
+        botaoDetalhesCompra.addEventListener('click', () => {
+            mostrarDetalhesCompra(compra.idCompra)
+        })
+        copiaTemplate.querySelector('caption').innerText = "pedido " + compra.idCompra
+        const tbody = copiaTemplate.querySelector('tbody')
+        compra.itens.forEach(produtoCompra => {
+            const tr = document.createElement('tr')
+
+            const tdProduto = document.createElement('td')
+            tdProduto.innerText = produtoCompra.nomeProduto
+            tr.appendChild(tdProduto)
+
+            const tdQuantidadeProduto = document.createElement('td')
+            tdQuantidadeProduto.innerText = produtoCompra.quantidade
+            tr.appendChild(tdQuantidadeProduto)
+
+            const tdValorUnitarioProduto = document.createElement('td')
+            tdValorUnitarioProduto.innerText = formatarMoeda(produtoCompra.precoUnitario)
+            tr.appendChild(tdValorUnitarioProduto)
+
+            const tdValoTotalProduto = document.createElement('td')
+            tdValoTotalProduto.innerText = formatarMoeda(produtoCompra.quantidade * produtoCompra.precoUnitario)
+            tr.appendChild(tdValoTotalProduto)
+
+            tbody.appendChild(tr)
+        })
+
+        copiaTemplate.querySelector(".desconto").innerText = formatarMoeda(compra.desconto)
+        copiaTemplate.querySelector(".frete").innerText = formatarMoeda(compra.frete)
+        copiaTemplate.querySelector(".subtotal").innerText = formatarMoeda(compra.subtotal)
+        copiaTemplate.querySelector(".valor-total").innerText = formatarMoeda(compra.valorTotal)
+
+        divPedidos.appendChild(copiaTemplate)
+    }); 
+
+}
+
+function ordenarMesagemsCliente() {
+    const areaMensagems = document.querySelector("#area-mensagens")
+    const templateMensagem = document.querySelector("#template-mensagem")
+    if (getMensagensContato().length <= 0) {
+        document.querySelector("#aviso-nenhuma-mensagem").innerText = "Nenhuma Mensagem"
+    } else {
+        document.querySelector("#aviso-nenhuma-mensagem").innerText = ""
+    }
+    getMensagensContato().forEach(mensagem => {
+        const copiaTemplate = templateMensagem.content.cloneNode(true);
+        copiaTemplate.querySelector(".nome-cliente").innerText = mensagem.nome
+        copiaTemplate.querySelector(".data-mensagem").innerText = mensagem.data
+        copiaTemplate.querySelector(".email-contato").innerText = mensagem.email
+        copiaTemplate.querySelector(".mensagem-cliente").innerText = mensagem.mensagem
+        areaMensagems.appendChild(copiaTemplate)
+    });
 }
